@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeGiPrice 專案時程</title>
+<style>
+  :root {
+    --brand: #487d23;
+    --brand-ink: #20321c;
+    --ink: #1f2933;
+    --muted: #5f6b76;
+    --line: #d9dee3;
+    --line-soft: #eef1f4;
+    --surface: #ffffff;
+    --page: #f5f6f3;
+    --weekend: #f7f8f9;
+    --today: #c0392b;
+    --done: #2e7d32;
+    --progress: #1f6fb2;
+    --todo: #8a94a0;
+    --blocked: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font: 14px/1.55 "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 48px; }
+  header.doc {
+    background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--brand);
+    padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end;
+  }
+  .doc h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: .02em; color: var(--brand-ink); }
+  .doc .sub { color: var(--muted); }
+  .meta { display: grid; grid-template-columns: auto auto; gap: 2px 14px; font-size: 13px; color: var(--muted); }
+  .meta b { color: var(--ink); font-weight: 600; }
+  section { background: var(--surface); border: 1px solid var(--line); border-top: none; padding: 20px 24px; }
+  section h2 { margin: 0 0 14px; font-size: 16px; color: var(--brand-ink); display: flex; gap: 8px; align-items: baseline; }
+  section h2 .no { color: var(--brand); font-variant-numeric: tabular-nums; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .kpi { border: 1px solid var(--line); padding: 12px 14px; }
+  .kpi .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi .l { color: var(--muted); font-size: 12px; }
+  .members { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .member { border: 1px solid var(--line); border-left: 5px solid var(--c); padding: 12px 14px; }
+  .member .n { font-weight: 700; font-size: 15px; }
+  .member .r { color: var(--muted); font-size: 13px; }
+  .member ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 12px; font-size: 13px; }
+  .toolbar label { color: var(--muted); }
+  select, input, textarea, button { font: inherit; }
+  select, input[type=text], input[type=date], input[type=number], input[type=password], textarea {
+    border: 1px solid var(--line); padding: 5px 8px; background: #fff; color: var(--ink); border-radius: 3px;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 22px; height: 10px; display: inline-block; border-radius: 2px; }
+
+  .gantt-scroll { overflow-x: auto; border: 1px solid var(--line); }
+  table.gantt { border-collapse: collapse; width: 100%; min-width: 980px; table-layout: fixed; }
+  .gantt th, .gantt td { border-bottom: 1px solid var(--line-soft); padding: 0; font-size: 12px; }
+  .gantt thead th { background: #fafbfa; border-bottom: 1px solid var(--line); font-weight: 600; color: var(--muted); }
+  .gantt .c-task { width: 300px; text-align: left; padding: 6px 10px; position: sticky; left: 0; background: var(--surface); z-index: 2; border-right: 1px solid var(--line); }
+  .gantt thead .c-task { background: #fafbfa; z-index: 3; }
+  .gantt .c-owner { width: 70px; text-align: center; border-right: 1px solid var(--line); }
+  .gantt .day { text-align: center; padding: 4px 0; line-height: 1.25; }
+  .gantt .day.we { background: var(--weekend); }
+  .gantt .day .d { display: block; font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .gantt tr.phase td { background: #f3f6f0; font-weight: 700; color: var(--brand-ink); padding: 6px 10px; font-size: 12.5px; }
+  .gantt tr.phase td.c-task { background: #f3f6f0; }
+  .gantt td.track { position: relative; height: 36px; }
+  .gantt .tname { display: block; font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gantt .tid { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; margin-right: 6px; }
+  .grid-bg { position: absolute; inset: 0; display: grid; }
+  .grid-bg i { border-left: 1px solid var(--line-soft); }
+  .grid-bg i.we { background: var(--weekend); }
+  .bar { position: absolute; top: 9px; height: 18px; border-radius: 3px; background: var(--c); overflow: hidden; display: flex; align-items: center; }
+  .bar .fill { position: absolute; inset: 0 auto 0 0; background: rgba(255,255,255,.0); }
+  .bar.not_started { background: color-mix(in srgb, var(--c) 28%, white); outline: 1px solid var(--c); }
+  .bar.in_progress { background: color-mix(in srgb, var(--c) 30%, white); outline: 1px solid var(--c); }
+  .bar.in_progress .fill { background: var(--c); }
+  .bar.blocked { background: repeating-linear-gradient(135deg, #fbe9e7 0 6px, #f3c7c2 6px 12px); outline: 1.5px solid var(--blocked); }
+  .bar .txt { position: relative; padding: 0 6px; font-size: 11px; color: #fff; white-space: nowrap; font-weight: 600; text-shadow: 0 0 2px rgba(0,0,0,.35); }
+  .bar.not_started .txt, .bar.blocked .txt, .bar.in_progress .txt { color: var(--ink); text-shadow: none; }
+  .ms { position: absolute; top: 9px; width: 18px; height: 18px; transform: rotate(45deg); background: var(--brand-ink); margin-left: -9px; }
+  .ms.done { background: var(--done); }
+  .today-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--today); z-index: 1; }
+  .today-tag { position: absolute; top: 0; transform: translateX(-50%); background: var(--today); color: #fff; font-size: 10px; padding: 0 4px; border-radius: 2px; white-space: nowrap; }
+
+  table.list { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .list th, .list td { border-bottom: 1px solid var(--line-soft); padding: 7px 8px; text-align: left; vertical-align: top; }
+  .list th { background: #fafbfa; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .list td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .list-scroll { overflow-x: auto; }
+  .list-scroll table { min-width: 860px; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; white-space: nowrap; border: 1px solid; }
+  .b-done { color: var(--done); border-color: var(--done); background: #eef7ee; }
+  .b-in_progress { color: var(--progress); border-color: var(--progress); background: #eaf2fa; }
+  .b-not_started { color: #4b5563; border-color: #b8c0c8; background: #f4f5f6; }
+  .b-blocked { color: var(--blocked); border-color: var(--blocked); background: #fdeeec; }
+  .owner-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 6px; vertical-align: 1px; }
+  .note { color: var(--muted); font-size: 12.5px; }
+  ol.risks { margin: 0; padding-left: 20px; }
+  ol.risks li { margin-bottom: 6px; }
+  footer.doc { border: 1px solid var(--line); border-top: none; background: var(--surface); padding: 14px 24px; color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  .linkbtn { background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 0; font-size: 12px; }
+
+  /* 管理後台 */
+  .btn { border: 1px solid var(--brand); background: var(--brand); color: #fff; padding: 6px 12px; border-radius: 3px; cursor: pointer; }
+  .btn.sec { background: #fff; color: var(--brand-ink); border-color: var(--line); }
+  .btn.danger { background: #fff; color: var(--blocked); border-color: var(--blocked); }
+  .btn.sm { padding: 2px 8px; font-size: 12px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .modal { position: fixed; inset: 0; background: rgba(20,28,20,.45); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .modal.open { display: flex; }
+  .dialog { background: #fff; width: 100%; max-width: 420px; padding: 22px; border-top: 4px solid var(--brand); }
+  .dialog h3 { margin: 0 0 12px; }
+  .field { display: grid; gap: 4px; margin-bottom: 10px; }
+  .field span { font-size: 12px; color: var(--muted); }
+  .err { color: var(--blocked); font-size: 13px; min-height: 18px; }
+  #admin { display: none; }
+  body.is-admin #admin { display: block; }
+  .admin-bar { position: sticky; top: 0; z-index: 20; background: var(--brand-ink); color: #fff; padding: 8px 16px; display: none; gap: 8px; align-items: center; flex-wrap: wrap; }
+  body.is-admin .admin-bar { display: flex; }
+  .admin-bar .grow { flex: 1; }
+  .admin-bar .btn.sec { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+  .edit-scroll { overflow-x: auto; }
+  table.edit { border-collapse: collapse; width: 100%; min-width: 1180px; font-size: 12.5px; }
+  .edit th, .edit td { border-bottom: 1px solid var(--line-soft); padding: 4px; vertical-align: top; }
+  .edit th { text-align: left; color: var(--muted); background: #fafbfa; white-space: nowrap; }
+  .edit input[type=text], .edit textarea, .edit select, .edit input[type=date], .edit input[type=number] { width: 100%; padding: 3px 5px; }
+  .edit textarea { min-height: 30px; resize: vertical; }
+  .edit tr.invalid td { background: #fdeeec; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 16px; }
+  .hint { color: var(--muted); font-size: 12px; }
+
+  .gantt col.col-task { width: 300px; }
+  .gantt col.col-owner { width: 70px; }
+  @media (max-width: 640px) {
+    header.doc, section, footer.doc { padding-left: 14px; padding-right: 14px; }
+    .doc h1 { font-size: 19px; }
+    .gantt col.col-task, .gantt .c-task { width: 150px; }
+    .gantt col.col-owner, .gantt .c-owner { width: 52px; }
+    table.gantt { min-width: 760px; }
+  }
+  @media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    body { background: #fff; font-size: 11px; }
+    .wrap { max-width: none; padding: 0; }
+    .no-print, .admin-bar, #admin, .modal { display: none !important; }
+    section { break-inside: avoid-page; }
+    .gantt-scroll, .list-scroll { overflow: visible; }
+    table.gantt, .list-scroll table { min-width: 0; }
+    .gantt .c-task { width: 230px; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="admin-bar no-print" role="region" aria-label="管理模式">
+  <strong>管理模式</strong>
+  <span id="draftState" class="hint" style="color:#cfe3c2"></span>
+  <span class="grow"></span>
+  <button class="btn sec sm" id="btnSaveDraft" type="button">儲存草稿</button>
+  <button class="btn sm" id="btnExportHtml" type="button" style="background:#fff;color:var(--brand-ink)">匯出 HTML（交付版）</button>
+  <button class="btn sec sm" id="btnExportJson" type="button">匯出 JSON</button>
+  <label class="btn sec sm" for="importJson">匯入 JSON</label>
+  <input id="importJson" type="file" accept="application/json" hidden="">
+  <button class="btn sec sm" id="btnDiscard" type="button">放棄草稿</button>
+  <button class="btn sec sm" id="btnLogout" type="button">登出</button>
+</div>
+
+<div class="wrap">
+  <header class="doc">
+    <div>
+      <h1 id="docTitle"></h1>
+      <div class="sub" id="docSubtitle"></div>
+    </div>
+    <div class="meta">
+      <span>文件版本</span><b id="docVersion"></b>
+      <span>狀態基準日</span><b id="docStatusDate"></b>
+      <span>專案期間</span><b id="docPeriod"></b>
+      <span>驗收日</span><b id="docAcceptance"></b>
+    </div>
+  </header>
+
+  <section aria-labelledby="s1">
+    <h2 id="s1"><span class="no">1.</span>專案摘要</h2>
+    <p id="docSummary" style="margin-top:0"></p>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section aria-labelledby="s2">
+    <h2 id="s2"><span class="no">2.</span>團隊與分工</h2>
+    <div class="members" id="members"></div>
+  </section>
+
+  <section aria-labelledby="s3">
+    <h2 id="s3"><span class="no">3.</span>甘特圖</h2>
+    <div class="toolbar no-print">
+      <label for="filterOwner">負責人</label>
+      <select id="filterOwner"><option value="">全部</option></select>
+      <label for="filterStatus">狀態</label>
+      <select id="filterStatus"><option value="">全部</option></select>
+      <span class="legend" id="legend"></span>
+    </div>
+    <div class="gantt-scroll"><table class="gantt" id="gantt"></table></div>
+    <p class="note" id="ganttNote"></p>
+  </section>
+
+  <section aria-labelledby="s4">
+    <h2 id="s4"><span class="no">4.</span>工作項目明細</h2>
+    <div class="list-scroll"><table class="list" id="taskList"></table></div>
+  </section>
+
+  <section aria-labelledby="s5">
+    <h2 id="s5"><span class="no">5.</span>里程碑</h2>
+    <div class="list-scroll"><table class="list" id="milestoneList"></table></div>
+  </section>
+
+  <section aria-labelledby="s6">
+    <h2 id="s6"><span class="no">6.</span>風險與待決事項</h2>
+    <ol class="risks" id="risks"></ol>
+  </section>
+
+  <!-- 管理後台（登入後顯示） -->
+  <section id="admin" class="no-print" aria-labelledby="s7">
+    <h2 id="s7"><span class="no">⚙</span>管理後台：排程維護</h2>
+    <p class="hint">修改會即時反映在上方預覽。「儲存草稿」只存在此瀏覽器；要交付廠商，請按「匯出 HTML（交付版）」下載新檔案再寄出。</p>
+    <h3 style="font-size:14px">專案資訊</h3>
+    <div class="grid2" id="projectForm"></div>
+    <h3 style="font-size:14px;margin-top:18px">成員</h3>
+    <div class="edit-scroll"><table class="edit" id="memberEdit"></table></div>
+    <button class="btn sec sm" id="btnAddMember" type="button" style="margin-top:6px">＋ 新增成員</button>
+    <h3 style="font-size:14px;margin-top:18px">工作項目與里程碑</h3>
+    <div class="err" id="taskErrors" role="alert"></div>
+    <div class="edit-scroll"><table class="edit" id="taskEdit"></table></div>
+    <button class="btn sec sm" id="btnAddTask" type="button" style="margin-top:6px">＋ 新增工作項目</button>
+    <h3 style="font-size:14px;margin-top:18px">風險與待決事項（每行一項）</h3>
+    <textarea id="riskEdit" rows="6" style="width:100%"></textarea>
+    <h3 style="font-size:14px;margin-top:18px">管理密碼</h3>
+    <div class="grid2">
+      <label class="field"><span>新密碼（至少 8 字元）</span><input type="password" id="newPw" autocomplete="new-password"></label>
+      <label class="field"><span>確認新密碼</span><input type="password" id="newPw2" autocomplete="new-password"></label>
+    </div>
+    <button class="btn sec sm" id="btnChangePw" type="button">變更密碼</button>
+    <span class="hint" id="pwMsg"></span>
+  </section>
+
+  <footer class="doc">
+    <span id="docFooter"></span>
+    <span class="no-print"><button class="linkbtn" id="btnPrint" type="button">列印／另存 PDF</button>　<button class="linkbtn" id="btnAdmin" type="button">管理登入</button></span>
+  </footer>
+</div>
+
+<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <form class="dialog" id="loginForm">
+    <h3 id="loginTitle">管理登入</h3>
+    <p class="hint" id="loginHint"></p>
+    <label class="field"><span>密碼</span><input type="password" id="pw" autocomplete="current-password" required=""></label>
+    <label class="field" id="pw2Wrap" hidden=""><span>確認密碼</span><input type="password" id="pw2" autocomplete="new-password"></label>
+    <div class="err" id="loginErr" role="alert"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn sec" type="button" id="btnCancelLogin">取消</button>
+      <button class="btn" type="submit" id="btnDoLogin">登入</button>
+    </div>
+  </form>
+</div>
+
+<script id="gantt-data" type="application/json">
+{
+  "project": {
+    "title": "VeGiPrice v1.0 專案執行時程",
+    "subtitle": "蔬果中盤商智慧採購決策支援系統｜臺北一、臺北二批發市場",
+    "version": "v1.0（2026-12-09）",
+    "statusDate": "2026-12-09",
+    "start": "2026-12-08",
+    "end": "2026-12-21",
+    "acceptance": "2026-12-21",
+    "summary": "本專案於 2026-12-08 啟動，以本地端可執行之全端 MVP 為交付標的，涵蓋農業部行情、中央氣象署氣象與市場休市三項資料來源、三支核心 API、三大規則式供應風險預警與歷史回測、智慧採購試算及響應式網頁介面，預定 2026-12-21 驗收。",
+    "footer": "本文件為專案規劃與進度說明，狀態依基準日之實際進度填列；排程如有調整將以新版文件通知。",
+    "preparedBy": "VeGiPrice 專案團隊"
+  },
+  "members": [
+    {
+      "id": "iris",
+      "name": "Iris",
+      "role": "專案管理／休市與採購（工作線 C）",
+      "color": "#487d23",
+      "scope": [
+        "專案管理、對外窗口與文件",
+        "市場休市日曆 ETL 與 API",
+        "API-03 智慧採購試算",
+        "Google 登入、供應商報價、庫存與毛利"
+      ]
+    },
+    {
+      "id": "sam",
+      "name": "Sam",
+      "role": "市場行情（工作線 A）",
+      "color": "#1f6fb2",
+      "scope": [
+        "農業部行情 ETL（回填與增量）",
+        "行情網頁對帳",
+        "API-01 行情查詢與市場行情頁"
+      ]
+    },
+    {
+      "id": "peggy",
+      "name": "Peggy",
+      "role": "氣象與預警（工作線 B）",
+      "color": "#2a8a7b",
+      "scope": [
+        "氣象、產區與產季 ETL",
+        "API-02 氣象關聯分析與氣象頁",
+        "三大供應風險預警與歷史回測"
+      ]
+    },
+    {
+      "id": "all",
+      "name": "全體",
+      "role": "共同工作",
+      "color": "#6b7280",
+      "scope": [
+        "共同契約、整合測試、品質保證與驗收準備"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "P0",
+      "phase": "第 0 階段｜需求確認與共同契約",
+      "name": "資料來源實測與可行性評估",
+      "owner": "all",
+      "start": "2026-12-08",
+      "end": "2026-12-09",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "來源驗證報告",
+      "note": "行情、休市、氣象、產區來源已實測；歷史雨量與行情網頁另列待決。"
+    },
+    {
+      "id": "P1",
+      "phase": "第 0 階段｜需求確認與共同契約",
+      "name": "共同資料契約與本地開發環境",
+      "owner": "iris",
+      "start": "2026-12-08",
+      "end": "2026-12-09",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "資料庫結構、API 共同格式、本地環境",
+      "note": "契約為候選版，待團隊審查後凍結。"
+    },
+    {
+      "id": "A1",
+      "phase": "第 1 階段｜資料整合與核心 API",
+      "name": "農業部行情 ETL（回填與每日增量）",
+      "owner": "sam",
+      "start": "2026-12-10",
+      "end": "2026-12-11",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "2024-01-01 起 10 項 × 2 市場行情資料",
+      "note": ""
+    },
+    {
+      "id": "A2",
+      "phase": "第 1 階段｜資料整合與核心 API",
+      "name": "行情網頁補充對帳",
+      "owner": "sam",
+      "start": "2026-12-11",
+      "end": "2026-12-12",
+      "status": "blocked",
+      "progress": 0,
+      "milestone": false,
+      "deliverable": "對帳報告",
+      "note": "待確認網站使用條款後進行。"
+    },
+    {
+      "id": "A3",
+      "phase": "第 1 階段｜資料整合與核心 API",
+      "name": "API-01 行情查詢與市場行情頁",
+      "owner": "sam",
+      "start": "2026-12-11",
+      "end": "2026-12-12",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "行情、趨勢 API 與行情頁",
+      "note": ""
+    },
+    {
+      "id": "B1",
+      "phase": "第 1 階段｜資料整合與核心 API",
+      "name": "氣象、產區與產季 ETL",
+      "owner": "peggy",
+      "start": "2026-12-10",
+      "end": "2026-12-12",
+      "status": "in_progress",
+      "progress": 70,
+      "milestone": false,
+      "deliverable": "每日雨量、產區與測站對應",
+      "note": "當年度雨量已完成；2024–2025 歷史雨量待取得方式確認。"
+    },
+    {
+      "id": "B2",
+      "phase": "第 1 階段｜資料整合與核心 API",
+      "name": "API-02 氣象關聯分析與氣象頁",
+      "owner": "peggy",
+      "start": "2026-12-11",
+      "end": "2026-12-12",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "氣象關聯 API 與氣象頁",
+      "note": ""
+    },
+    {
+      "id": "C1",
+      "phase": "第 1 階段｜資料整合與核心 API",
+      "name": "市場休市日曆 ETL",
+      "owner": "iris",
+      "start": "2026-12-10",
+      "end": "2026-12-11",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "2024–2027 休市日曆",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "phase": "第 1 階段｜資料整合與核心 API",
+      "name": "休市日曆 API 與日曆頁",
+      "owner": "iris",
+      "start": "2026-12-11",
+      "end": "2026-12-12",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "營業狀態 API 與日曆頁",
+      "note": ""
+    },
+    {
+      "id": "B3",
+      "phase": "第 2 階段｜預警、採購與介面整合",
+      "name": "三大供應風險預警",
+      "owner": "peggy",
+      "start": "2026-12-13",
+      "end": "2026-12-15",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "預警評估引擎、預警 API 與頁面",
+      "note": "門檻為示範值，經核准前標示為實驗性。"
+    },
+    {
+      "id": "B4",
+      "phase": "第 2 階段｜預警、採購與介面整合",
+      "name": "預警歷史回測與報告",
+      "owner": "peggy",
+      "start": "2026-12-15",
+      "end": "2026-12-16",
+      "status": "in_progress",
+      "progress": 80,
+      "milestone": false,
+      "deliverable": "回測報告",
+      "note": "已依候選設定完成首版報告，切分與代理事件待團隊核准。"
+    },
+    {
+      "id": "C3",
+      "phase": "第 2 階段｜預警、採購與介面整合",
+      "name": "API-03 智慧採購試算",
+      "owner": "iris",
+      "start": "2026-12-13",
+      "end": "2026-12-14",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "採購試算 API 與採購頁",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "phase": "第 2 階段｜預警、採購與介面整合",
+      "name": "Google 登入（OAuth）",
+      "owner": "iris",
+      "start": "2026-12-14",
+      "end": "2026-12-16",
+      "status": "blocked",
+      "progress": 0,
+      "milestone": false,
+      "deliverable": "登入、登出與權限控管",
+      "note": "待取得 Google OAuth 用戶端設定。"
+    },
+    {
+      "id": "C5",
+      "phase": "第 2 階段｜預警、採購與介面整合",
+      "name": "供應商報價、庫存備貨與毛利試算",
+      "owner": "iris",
+      "start": "2026-12-15",
+      "end": "2026-12-16",
+      "status": "not_started",
+      "progress": 0,
+      "milestone": false,
+      "deliverable": "報價管理與成本毛利試算",
+      "note": "依賴 Google 登入完成。"
+    },
+    {
+      "id": "U1",
+      "phase": "第 2 階段｜預警、採購與介面整合",
+      "name": "總覽儀表板與介面整合",
+      "owner": "all",
+      "start": "2026-12-14",
+      "end": "2026-12-16",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "儀表板與各頁面整合",
+      "note": ""
+    },
+    {
+      "id": "M1",
+      "phase": "第 2 階段｜預警、採購與介面整合",
+      "name": "功能凍結",
+      "owner": "all",
+      "start": "2026-12-16",
+      "end": "2026-12-16",
+      "status": "not_started",
+      "progress": 0,
+      "milestone": true,
+      "deliverable": "功能範圍確認",
+      "note": ""
+    },
+    {
+      "id": "I1",
+      "phase": "第 3 階段｜整合測試與驗收",
+      "name": "本地整合測試",
+      "owner": "all",
+      "start": "2026-12-17",
+      "end": "2026-12-18",
+      "status": "in_progress",
+      "progress": 40,
+      "milestone": false,
+      "deliverable": "測試紀錄",
+      "note": "自動化測試已建立，持續擴充驗收案例。"
+    },
+    {
+      "id": "I2",
+      "phase": "第 3 階段｜整合測試與驗收",
+      "name": "雲端短期部署與高可用驗證",
+      "owner": "iris",
+      "start": "2026-12-17",
+      "end": "2026-12-19",
+      "status": "not_started",
+      "progress": 0,
+      "milestone": false,
+      "deliverable": "部署、備份還原與切換驗證紀錄",
+      "note": "須先取得預算與期限核准。"
+    },
+    {
+      "id": "I3",
+      "phase": "第 3 階段｜整合測試與驗收",
+      "name": "品質檢核、文件與展示準備",
+      "owner": "all",
+      "start": "2026-12-18",
+      "end": "2026-12-20",
+      "status": "not_started",
+      "progress": 0,
+      "milestone": false,
+      "deliverable": "QA 報告、操作文件、展示腳本",
+      "note": ""
+    },
+    {
+      "id": "M2",
+      "phase": "第 3 階段｜整合測試與驗收",
+      "name": "驗收彩排",
+      "owner": "all",
+      "start": "2026-12-20",
+      "end": "2026-12-20",
+      "status": "not_started",
+      "progress": 0,
+      "milestone": true,
+      "deliverable": "",
+      "note": ""
+    },
+    {
+      "id": "M3",
+      "phase": "第 3 階段｜整合測試與驗收",
+      "name": "正式驗收",
+      "owner": "all",
+      "start": "2026-12-21",
+      "end": "2026-12-21",
+      "status": "not_started",
+      "progress": 0,
+      "milestone": true,
+      "deliverable": "",
+      "note": ""
+    }
+  ],
+  "risks": [
+    "Google OAuth 用戶端尚未設定：影響登入與供應商報價（C4、C5），取得設定後約需 2 個工作天。",
+    "2024–2025 歷史雨量取得方式待確認：影響氣象預警之歷史回測範圍（B1、B4）。",
+    "行情網頁對帳需先確認網站使用條款（A2）；行情資料本身已由農業部開放資料取得，不影響核心功能。",
+    "雲端短期部署須先完成預算與期限核准（I2）；未核准前以本地環境完成驗收準備。",
+    "預警門檻、回測切分與代理事件為候選設定，經團隊核准前預警均標示為實驗性訊號。"
+  ],
+  "auth": {
+    "algo": "PBKDF2-SHA256",
+    "iterations": 210000,
+    "salt": "fMLmnLYrfslQrOKw6OgjNw==",
+    "hash": "5SV/RULg8S96l5JTT4VpFqWssAKRNi4fn43GTi55eJg="
+  },
+  "updatedAt": "2026-12-09T09:33:51.268Z"
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  // 匯出時以原始文件為範本（在任何渲染前擷取）
+  var TEMPLATE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  var STORAGE_KEY = 'vegiprice-gantt-draft-v1';
+  var STATUS = {
+    done: { label: '已完成', cls: 'b-done' },
+    in_progress: { label: '進行中', cls: 'b-in_progress' },
+    not_started: { label: '未開始', cls: 'b-not_started' },
+    blocked: { label: '待決／阻擋', cls: 'b-blocked' }
+  };
+  var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+
+  var embedded = JSON.parse(document.getElementById('gantt-data').textContent);
+  var data = clone(embedded);
+  var isAdmin = false;
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, children) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'text') e.textContent = attrs[k];
+      else if (k === 'style') e.setAttribute('style', attrs[k]);
+      else if (k === 'class') e.className = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function parseDate(s) { var p = String(s || '').split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function md(s) { var d = parseDate(s); return (d.getMonth() + 1) + '/' + d.getDate(); }
+  function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(parseDate(s)); }
+  function days(start, end) {
+    var out = [], d = parseDate(start), e = parseDate(end);
+    while (d <= e && out.length < 400) { out.push(new Date(d)); d.setDate(d.getDate() + 1); }
+    return out;
+  }
+  function member(id) { return data.members.filter(function (m) { return m.id === id; })[0] || { name: '待指派', color: '#9aa3ad', role: '' }; }
+  function safeColor(c) { return /^#[0-9a-fA-F]{6}$/.test(c || '') ? c : '#6b7280'; }
+
+  // ---------- 渲染：交付版內容 ----------
+  function renderHeader() {
+    var p = data.project;
+    document.title = p.title || 'VeGiPrice 專案時程';
+    $('docTitle').textContent = p.title;
+    $('docSubtitle').textContent = p.subtitle;
+    $('docVersion').textContent = p.version;
+    $('docStatusDate').textContent = p.statusDate;
+    $('docPeriod').textContent = p.start + ' ～ ' + p.end;
+    $('docAcceptance').textContent = p.acceptance;
+    $('docSummary').textContent = p.summary;
+    $('docFooter').textContent = (p.preparedBy ? p.preparedBy + '｜' : '') + p.footer;
+  }
+
+  function renderKpis() {
+    var tasks = data.tasks.filter(function (t) { return !t.milestone; });
+    var count = function (s) { return tasks.filter(function (t) { return t.status === s; }).length; };
+    var weighted = tasks.length ? Math.round(tasks.reduce(function (a, t) { return a + (Number(t.progress) || 0); }, 0) / tasks.length) : 0;
+    var ms = data.tasks.filter(function (t) { return t.milestone; });
+    var box = $('kpis'); box.textContent = '';
+    [
+      [tasks.length, '工作項目'],
+      [count('done'), '已完成'],
+      [count('in_progress'), '進行中'],
+      [count('blocked'), '待決／阻擋'],
+      [weighted + '%', '平均完成度（不含里程碑）'],
+      [ms.length, '里程碑']
+    ].forEach(function (k) { box.appendChild(el('div', { class: 'kpi' }, [el('div', { class: 'v', text: String(k[0]) }), el('div', { class: 'l', text: k[1] })])); });
+  }
+
+  function renderMembers() {
+    var box = $('members'); box.textContent = '';
+    data.members.forEach(function (m) {
+      var ul = el('ul', null, (m.scope || []).map(function (s) { return el('li', { text: s }); }));
+      box.appendChild(el('div', { class: 'member', style: '--c:' + safeColor(m.color) }, [
+        el('div', { class: 'n', text: m.name }), el('div', { class: 'r', text: m.role }), ul
+      ]));
+    });
+  }
+
+  function renderFilters() {
+    var fo = $('filterOwner'), fs = $('filterStatus');
+    var curO = fo.value, curS = fs.value;
+    fo.length = 1; fs.length = 1;
+    data.members.forEach(function (m) { fo.appendChild(el('option', { value: m.id, text: m.name })); });
+    Object.keys(STATUS).forEach(function (k) { fs.appendChild(el('option', { value: k, text: STATUS[k].label })); });
+    fo.value = curO; fs.value = curS;
+    var lg = $('legend'); lg.textContent = '';
+    data.members.forEach(function (m) {
+      lg.appendChild(el('span', null, [el('i', { class: 'sw', style: 'background:' + safeColor(m.color) }), m.name]));
+    });
+    lg.appendChild(el('span', null, [el('i', { class: 'sw', style: 'background:#ccc;outline:1px solid #888' }), '未開始／進行中（深色為完成度）']));
+    lg.appendChild(el('span', null, [el('i', { class: 'sw', style: 'background:repeating-linear-gradient(135deg,#fbe9e7 0 4px,#f3c7c2 4px 8px);outline:1.5px solid #b3261e' }), '待決／阻擋']));
+    lg.appendChild(el('span', null, [el('i', { class: 'sw', style: 'width:10px;height:10px;transform:rotate(45deg);background:#20321c' }), '里程碑']));
+  }
+
+  function visibleTasks() {
+    var o = $('filterOwner').value, s = $('filterStatus').value;
+    return data.tasks.filter(function (t) { return (!o || t.owner === o) && (!s || t.status === s); });
+  }
+
+  function renderGantt() {
+    var p = data.project, table = $('gantt');
+    table.textContent = '';
+    if (!validDate(p.start) || !validDate(p.end) || parseDate(p.end) < parseDate(p.start)) {
+      table.appendChild(el('tbody', null, [el('tr', null, [el('td', { text: '專案起訖日期無效，請於管理後台修正。', style: 'padding:12px' })])]));
+      return;
+    }
+    var ds = days(p.start, p.end), n = ds.length, t0 = parseDate(p.start).getTime();
+    var colgroup = el('colgroup', null, [el('col', { class: 'col-task' }), el('col', { class: 'col-owner' })]);
+    ds.forEach(function () { colgroup.appendChild(el('col')); });
+    table.appendChild(colgroup);
+
+    var head = el('tr', null, [el('th', { class: 'c-task', text: '工作項目' }), el('th', { class: 'c-owner', text: '負責' })]);
+    ds.forEach(function (d) {
+      var we = d.getDay() === 0 || d.getDay() === 6;
+      head.appendChild(el('th', { class: 'day' + (we ? ' we' : ''), title: iso(d) }, [
+        el('span', { class: 'd', text: (d.getMonth() + 1) + '/' + d.getDate() }), WEEK[d.getDay()]
+      ]));
+    });
+    table.appendChild(el('thead', null, [head]));
+
+    var body = el('tbody');
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var todayIdx = Math.round((today.getTime() - t0) / 86400000);
+    var showToday = todayIdx >= 0 && todayIdx < n;
+    var lastPhase = null, first = true;
+    var gridCols = 'repeat(' + n + ', 1fr)';
+
+    visibleTasks().forEach(function (t) {
+      if (t.phase !== lastPhase) {
+        lastPhase = t.phase;
+        body.appendChild(el('tr', { class: 'phase' }, [el('td', { class: 'c-task', colspan: '2', text: t.phase || '（未分階段）' }), el('td', { colspan: String(n) })]));
+      }
+      var m = member(t.owner), color = safeColor(m.color);
+      var track = el('td', { class: 'track', colspan: String(n) });
+      var bg = el('div', { class: 'grid-bg', style: 'grid-template-columns:' + gridCols });
+      ds.forEach(function (d) { bg.appendChild(el('i', { class: (d.getDay() === 0 || d.getDay() === 6) ? 'we' : '' })); });
+      track.appendChild(bg);
+      if (validDate(t.start) && validDate(t.end)) {
+        var s = Math.max(0, Math.round((parseDate(t.start).getTime() - t0) / 86400000));
+        var e = Math.min(n - 1, Math.round((parseDate(t.end).getTime() - t0) / 86400000));
+        if (e >= s) {
+          if (t.milestone) {
+            track.appendChild(el('div', { class: 'ms' + (t.status === 'done' ? ' done' : ''), style: 'left:' + ((s + 0.5) / n * 100) + '%', title: t.name + '｜' + t.start }));
+          } else {
+            var bar = el('div', { class: 'bar ' + t.status, style: '--c:' + color + ';left:calc(' + (s / n * 100) + '% + 2px);width:calc(' + ((e - s + 1) / n * 100) + '% - 4px)', title: t.name + '｜' + t.start + ' ～ ' + t.end + '｜' + STATUS[t.status].label + ' ' + (t.progress || 0) + '%' });
+            bar.appendChild(el('div', { class: 'fill', style: 'width:' + (t.status === 'in_progress' ? Math.max(0, Math.min(100, Number(t.progress) || 0)) : 0) + '%' }));
+            bar.appendChild(el('span', { class: 'txt', text: t.status === 'done' ? '完成' : t.status === 'blocked' ? '待決' : (t.progress || 0) + '%' }));
+            track.appendChild(bar);
+          }
+        }
+      }
+      if (showToday) {
+        var line = el('div', { class: 'today-line', style: 'left:' + ((todayIdx + 0.5) / n * 100) + '%' });
+        if (first) line.appendChild(el('span', { class: 'today-tag', text: '今日' }));
+        track.appendChild(line);
+        first = false;
+      }
+      body.appendChild(el('tr', null, [
+        el('td', { class: 'c-task' }, [el('span', { class: 'tname', title: t.name }, [el('span', { class: 'tid', text: t.id }), t.name])]),
+        el('td', { class: 'c-owner' }, [el('span', { class: 'owner-dot', style: '--c:' + color }), m.name]),
+        track
+      ]));
+    });
+    if (!body.childNodes.length) body.appendChild(el('tr', null, [el('td', { colspan: String(n + 2), text: '沒有符合篩選條件的項目。', style: 'padding:12px' })]));
+    table.appendChild(body);
+    $('ganttNote').textContent = '紅色直線為今日（' + iso(today) + (showToday ? '' : '，不在專案期間內') + '）；灰底為週末。狀態依基準日 ' + data.project.statusDate + ' 填列。';
+  }
+
+  function renderList() {
+    var table = $('taskList'); table.textContent = '';
+    table.appendChild(el('thead', null, [el('tr', null, ['編號', '工作項目', '負責', '開始', '結束', '工期', '狀態', '完成度', '交付成果', '說明'].map(function (h) { return el('th', { text: h }); }))]));
+    var body = el('tbody');
+    data.tasks.filter(function (t) { return !t.milestone; }).forEach(function (t) {
+      var m = member(t.owner);
+      var dur = (validDate(t.start) && validDate(t.end)) ? Math.round((parseDate(t.end) - parseDate(t.start)) / 86400000) + 1 + ' 天' : '—';
+      body.appendChild(el('tr', null, [
+        el('td', { class: 'num', text: t.id }), el('td', { text: t.name }),
+        el('td', null, [el('span', { class: 'owner-dot', style: '--c:' + safeColor(m.color) }), m.name]),
+        el('td', { class: 'num', text: t.start }), el('td', { class: 'num', text: t.end }), el('td', { class: 'num', text: dur }),
+        el('td', null, [el('span', { class: 'badge ' + STATUS[t.status].cls, text: STATUS[t.status].label })]),
+        el('td', { class: 'num', text: (Number(t.progress) || 0) + '%' }),
+        el('td', { text: t.deliverable || '—' }), el('td', { class: 'note', text: t.note || '' })
+      ]));
+    });
+    table.appendChild(body);
+
+    var mt = $('milestoneList'); mt.textContent = '';
+    mt.appendChild(el('thead', null, [el('tr', null, ['編號', '里程碑', '日期', '負責', '狀態', '說明'].map(function (h) { return el('th', { text: h }); }))]));
+    var mb = el('tbody');
+    data.tasks.filter(function (t) { return t.milestone; }).forEach(function (t) {
+      var d = validDate(t.start) ? t.start + '（' + WEEK[parseDate(t.start).getDay()] + '）' : '—';
+      mb.appendChild(el('tr', null, [
+        el('td', { class: 'num', text: t.id }), el('td', { text: t.name }), el('td', { class: 'num', text: d }),
+        el('td', { text: member(t.owner).name }),
+        el('td', null, [el('span', { class: 'badge ' + STATUS[t.status].cls, text: STATUS[t.status].label })]),
+        el('td', { class: 'note', text: t.note || t.deliverable || '' })
+      ]));
+    });
+    mt.appendChild(mb);
+
+    var rk = $('risks'); rk.textContent = '';
+    (data.risks || []).forEach(function (r) { rk.appendChild(el('li', { text: r })); });
+  }
+
+  function renderAll() {
+    renderHeader(); renderKpis(); renderMembers(); renderFilters(); renderGantt(); renderList();
+    if (isAdmin) validateTasks();
+  }
+
+  // ---------- 管理後台 ----------
+  function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
+  function unb64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  function hashPassword(pw, saltB64, iterations) {
+    if (!window.crypto || !crypto.subtle) return Promise.reject(new Error('此瀏覽器不支援安全雜湊（請使用新版 Chrome／Edge／Firefox）'));
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']).then(function (key) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: unb64(saltB64), iterations: iterations, hash: 'SHA-256' }, key, 256);
+    }).then(b64);
+  }
+  function newAuth(pw) {
+    var salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+    return hashPassword(pw, salt, 210000).then(function (h) { return { algo: 'PBKDF2-SHA256', iterations: 210000, salt: salt, hash: h }; });
+  }
+
+  function openLogin() {
+    var first = !data.auth;
+    $('loginTitle').textContent = first ? '設定管理密碼' : '管理登入';
+    $('loginHint').textContent = first
+      ? '此檔案尚未設定管理密碼。請設定至少 8 字元的密碼；設定後請「匯出 HTML」產生含密碼的交付版，再提供給廠商。'
+      : '請輸入管理密碼。';
+    $('pw2Wrap').hidden = !first;
+    $('pw2').required = first;
+    $('btnDoLogin').textContent = first ? '設定並進入' : '登入';
+    $('loginErr').textContent = '';
+    $('pw').value = ''; $('pw2').value = '';
+    $('loginModal').classList.add('open');
+    $('pw').focus();
+  }
+  function closeLogin() { $('loginModal').classList.remove('open'); $('btnAdmin').focus(); }
+
+  $('loginForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var pw = $('pw').value;
+    $('loginErr').textContent = '';
+    if (!data.auth) {
+      if (pw.length < 8) { $('loginErr').textContent = '密碼至少 8 字元。'; return; }
+      if (pw !== $('pw2').value) { $('loginErr').textContent = '兩次輸入的密碼不一致。'; return; }
+      newAuth(pw).then(function (a) { data.auth = a; enterAdmin(true); }).catch(function (e) { $('loginErr').textContent = e.message; });
+      return;
+    }
+    hashPassword(pw, data.auth.salt, data.auth.iterations).then(function (h) {
+      if (h === data.auth.hash) enterAdmin(false); else $('loginErr').textContent = '密碼錯誤。';
+    }).catch(function (e) { $('loginErr').textContent = e.message; });
+  });
+  $('btnCancelLogin').addEventListener('click', closeLogin);
+  $('loginModal').addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLogin(); });
+  $('btnAdmin').addEventListener('click', function () { if (isAdmin) { document.getElementById('admin').scrollIntoView(); } else openLogin(); });
+  $('btnPrint').addEventListener('click', function () { window.print(); });
+
+  function readDraft() { try { var s = localStorage.getItem(STORAGE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  function writeDraft() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); return true; } catch (e) { return false; } }
+  function clearDraft() { try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* 忽略 */ } }
+
+  function enterAdmin(justSetPassword) {
+    var draft = readDraft();
+    if (draft && draft.tasks && confirm('此瀏覽器有尚未匯出的草稿（' + (draft.updatedAt || '時間不明') + '）。要載入草稿嗎？\n按「取消」則使用檔案內的版本。')) {
+      var auth = data.auth; data = draft; if (!data.auth) data.auth = auth;
+    }
+    isAdmin = true;
+    document.body.classList.add('is-admin');
+    closeLogin();
+    buildAdmin();
+    renderAll();
+    setDraftState(justSetPassword ? '已設定密碼，尚未匯出' : '');
+    $('admin').scrollIntoView();
+  }
+
+  $('btnLogout').addEventListener('click', function () {
+    isAdmin = false;
+    document.body.classList.remove('is-admin');
+    data = clone(embedded);
+    renderAll();
+    window.scrollTo(0, 0);
+  });
+
+  function setDraftState(msg) { $('draftState').textContent = msg; }
+  function touched() { data.updatedAt = new Date().toISOString(); setDraftState('有未儲存的變更'); renderAll(); }
+
+  function input(type, value, onChange, attrs) {
+    var i = el(type === 'textarea' ? 'textarea' : 'input', attrs || {});
+    if (type !== 'textarea') i.type = type;
+    i.value = value == null ? '' : value;
+    i.addEventListener('input', function () { onChange(type === 'number' ? Number(i.value) : i.value); });
+    return i;
+  }
+
+  function buildAdmin() {
+    var p = data.project, pf = $('projectForm'); pf.textContent = '';
+    [['title', '文件標題', 'text'], ['subtitle', '副標題', 'text'], ['version', '文件版本', 'text'], ['preparedBy', '製作單位', 'text'],
+     ['statusDate', '狀態基準日', 'date'], ['start', '專案開始日', 'date'], ['end', '專案結束日', 'date'], ['acceptance', '驗收日', 'date']]
+      .forEach(function (f) {
+        pf.appendChild(el('label', { class: 'field' }, [el('span', { text: f[1] }), input(f[2], p[f[0]], function (v) { p[f[0]] = v; touched(); })]));
+      });
+    pf.appendChild(el('label', { class: 'field', style: 'grid-column:1/-1' }, [el('span', { text: '專案摘要' }), input('textarea', p.summary, function (v) { p.summary = v; touched(); }, { rows: '3' })]));
+    pf.appendChild(el('label', { class: 'field', style: 'grid-column:1/-1' }, [el('span', { text: '頁尾說明' }), input('text', p.footer, function (v) { p.footer = v; touched(); })]));
+    buildMemberEdit(); buildTaskEdit();
+    $('riskEdit').value = (data.risks || []).join('\n');
+  }
+
+  $('riskEdit').addEventListener('input', function () { data.risks = this.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean); touched(); });
+
+  function buildMemberEdit() {
+    var t = $('memberEdit'); t.textContent = '';
+    t.appendChild(el('thead', null, [el('tr', null, ['代號', '姓名', '角色', '顏色', '負責範圍（每行一項）', ''].map(function (h) { return el('th', { text: h }); }))]));
+    var b = el('tbody');
+    data.members.forEach(function (m, idx) {
+      var color = el('input', { type: 'color', value: safeColor(m.color) });
+      color.addEventListener('input', function () { m.color = color.value; touched(); });
+      var del = el('button', { class: 'btn danger sm', type: 'button', text: '刪除' });
+      del.addEventListener('click', function () {
+        if (data.tasks.some(function (x) { return x.owner === m.id; })) { alert('仍有工作項目指派給「' + m.name + '」，請先改派。'); return; }
+        data.members.splice(idx, 1); buildMemberEdit(); buildTaskEdit(); touched();
+      });
+      b.appendChild(el('tr', null, [
+        el('td', { style: 'width:90px' }, [input('text', m.id, function (v) {
+          var nv = v.trim(); if (!nv || data.members.some(function (o) { return o !== m && o.id === nv; })) return;
+          data.tasks.forEach(function (x) { if (x.owner === m.id) x.owner = nv; }); m.id = nv; touched();
+        })]),
+        el('td', { style: 'width:120px' }, [input('text', m.name, function (v) { m.name = v; touched(); })]),
+        el('td', { style: 'width:260px' }, [input('text', m.role, function (v) { m.role = v; touched(); })]),
+        el('td', { style: 'width:60px' }, [color]),
+        el('td', null, [input('textarea', (m.scope || []).join('\n'), function (v) { m.scope = v.split('\n').map(function (s) { return s.trim(); }).filter(Boolean); touched(); }, { rows: '3' })]),
+        el('td', { style: 'width:60px' }, [del])
+      ]));
+    });
+    t.appendChild(b);
+  }
+  $('btnAddMember').addEventListener('click', function () {
+    var n = 1; while (data.members.some(function (m) { return m.id === 'm' + n; })) n++;
+    data.members.push({ id: 'm' + n, name: '新成員', role: '', color: '#7a6fb0', scope: [] });
+    buildMemberEdit(); buildTaskEdit(); touched();
+  });
+
+  function buildTaskEdit() {
+    var t = $('taskEdit'); t.textContent = '';
+    t.appendChild(el('thead', null, [el('tr', null, ['編號', '階段', '工作項目', '負責', '開始', '結束', '狀態', '完成度%', '里程碑', '交付成果', '說明', '排序／刪除'].map(function (h) { return el('th', { text: h }); }))]));
+    var b = el('tbody');
+    data.tasks.forEach(function (task, idx) {
+      var owner = el('select');
+      data.members.forEach(function (m) { owner.appendChild(el('option', { value: m.id, text: m.name })); });
+      owner.value = task.owner;
+      owner.addEventListener('change', function () { task.owner = owner.value; touched(); });
+      var status = el('select');
+      Object.keys(STATUS).forEach(function (k) { status.appendChild(el('option', { value: k, text: STATUS[k].label })); });
+      status.value = task.status;
+      status.addEventListener('change', function () {
+        task.status = status.value;
+        if (task.status === 'done') { task.progress = 100; }
+        if (task.status === 'not_started') { task.progress = 0; }
+        buildTaskEdit(); touched();
+      });
+      var ms = el('input', { type: 'checkbox' }); ms.checked = !!task.milestone;
+      ms.addEventListener('change', function () { task.milestone = ms.checked; if (ms.checked) task.end = task.start; buildTaskEdit(); touched(); });
+      var up = el('button', { class: 'btn sec sm', type: 'button', text: '↑', title: '上移' });
+      var down = el('button', { class: 'btn sec sm', type: 'button', text: '↓', title: '下移' });
+      var del = el('button', { class: 'btn danger sm', type: 'button', text: '刪除' });
+      up.disabled = idx === 0; down.disabled = idx === data.tasks.length - 1;
+      up.addEventListener('click', function () { data.tasks.splice(idx - 1, 0, data.tasks.splice(idx, 1)[0]); buildTaskEdit(); touched(); });
+      down.addEventListener('click', function () { data.tasks.splice(idx + 1, 0, data.tasks.splice(idx, 1)[0]); buildTaskEdit(); touched(); });
+      del.addEventListener('click', function () { if (confirm('刪除「' + task.name + '」？')) { data.tasks.splice(idx, 1); buildTaskEdit(); touched(); } });
+      var tr = el('tr', { 'data-idx': String(idx) }, [
+        el('td', { style: 'width:60px' }, [input('text', task.id, function (v) { task.id = v.trim(); touched(); })]),
+        el('td', { style: 'width:170px' }, [input('text', task.phase, function (v) { task.phase = v; touched(); })]),
+        el('td', { style: 'width:200px' }, [input('text', task.name, function (v) { task.name = v; touched(); })]),
+        el('td', { style: 'width:90px' }, [owner]),
+        el('td', { style: 'width:130px' }, [input('date', task.start, function (v) { task.start = v; if (task.milestone) task.end = v; touched(); })]),
+        el('td', { style: 'width:130px' }, [input('date', task.end, function (v) { task.end = v; touched(); }, task.milestone ? { disabled: 'disabled' } : {})]),
+        el('td', { style: 'width:110px' }, [status]),
+        el('td', { style: 'width:70px' }, [input('number', task.progress, function (v) { task.progress = Math.max(0, Math.min(100, Math.round(v) || 0)); touched(); }, { min: '0', max: '100', step: '5' })]),
+        el('td', { style: 'width:50px;text-align:center' }, [ms]),
+        el('td', { style: 'width:170px' }, [input('textarea', task.deliverable, function (v) { task.deliverable = v; touched(); }, { rows: '2' })]),
+        el('td', null, [input('textarea', task.note, function (v) { task.note = v; touched(); }, { rows: '2' })]),
+        el('td', { style: 'width:120px;white-space:nowrap' }, [up, ' ', down, ' ', del])
+      ]);
+      b.appendChild(tr);
+    });
+    t.appendChild(b);
+    validateTasks();
+  }
+  $('btnAddTask').addEventListener('click', function () {
+    var last = data.tasks[data.tasks.length - 1];
+    var n = data.tasks.length + 1;
+    data.tasks.push({ id: 'T' + n, phase: last ? last.phase : '', name: '新工作項目', owner: data.members[0] ? data.members[0].id : '',
+      start: data.project.start, end: data.project.start, status: 'not_started', progress: 0, milestone: false, deliverable: '', note: '' });
+    buildTaskEdit(); touched();
+  });
+
+  function validateTasks() {
+    var errors = [], ids = {};
+    var p = data.project;
+    if (!validDate(p.start) || !validDate(p.end) || parseDate(p.end) < parseDate(p.start)) errors.push('專案起訖日期無效。');
+    var rows = document.querySelectorAll('#taskEdit tbody tr');
+    data.tasks.forEach(function (t, i) {
+      var bad = [];
+      if (!t.id) bad.push('缺編號');
+      else if (ids[t.id]) bad.push('編號重複');
+      ids[t.id] = true;
+      if (!t.name) bad.push('缺名稱');
+      if (!validDate(t.start) || !validDate(t.end)) bad.push('日期無效');
+      else if (parseDate(t.end) < parseDate(t.start)) bad.push('結束早於開始');
+      else if (validDate(p.start) && validDate(p.end) && (parseDate(t.start) < parseDate(p.start) || parseDate(t.end) > parseDate(p.end))) bad.push('超出專案期間');
+      if (!data.members.some(function (m) { return m.id === t.owner; })) bad.push('負責人不存在');
+      if (rows[i]) rows[i].classList.toggle('invalid', bad.length > 0);
+      if (bad.length) errors.push((t.id || '第 ' + (i + 1) + ' 列') + '：' + bad.join('、'));
+    });
+    $('taskErrors').textContent = errors.length ? '請修正：' + errors.join('；') : '';
+    $('btnExportHtml').disabled = errors.length > 0;
+    return errors.length === 0;
+  }
+
+  function download(name, content, type) {
+    var blob = new Blob([content], { type: type });
+    var a = el('a', { href: URL.createObjectURL(blob), download: name });
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  }
+
+  $('btnSaveDraft').addEventListener('click', function () {
+    setDraftState(writeDraft() ? '草稿已儲存於此瀏覽器（尚未匯出）' : '無法儲存草稿（瀏覽器限制），請改用匯出 JSON');
+  });
+  $('btnDiscard').addEventListener('click', function () {
+    if (!confirm('放棄草稿並還原為檔案內的版本？')) return;
+    clearDraft();
+    var auth = data.auth;
+    data = clone(embedded);
+    if (!embedded.auth) data.auth = auth;
+    buildAdmin(); renderAll(); setDraftState('已還原為檔案版本');
+  });
+  $('btnExportJson').addEventListener('click', function () {
+    var out = clone(data); out.auth = null;  // JSON 備份不含密碼雜湊
+    download('VeGiPrice_Gantt_' + iso(new Date()) + '.json', JSON.stringify(out, null, 2), 'application/json');
+  });
+  $('importJson').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var d = JSON.parse(reader.result);
+        if (!d.project || !Array.isArray(d.tasks) || !Array.isArray(d.members)) throw new Error('格式不符');
+        d.tasks.forEach(function (t) { if (!STATUS[t.status]) t.status = 'not_started'; });
+        d.auth = data.auth;
+        data = d; buildAdmin(); touched(); setDraftState('已匯入 JSON（尚未儲存）');
+      } catch (e) { alert('無法匯入：' + e.message); }
+    };
+    reader.readAsText(f);
+    this.value = '';
+  });
+  $('btnExportHtml').addEventListener('click', function () {
+    if (!validateTasks()) return;
+    if (!data.auth) { alert('請先設定管理密碼。'); return; }
+    data.updatedAt = new Date().toISOString();
+    var json = JSON.stringify(data, null, 2).replace(/<\//g, '<\\/');
+    var html = TEMPLATE.replace(/(<script id="gantt-data" type="application\/json">)[\s\S]*?(<\/script>)/, function (_, a, b) { return a + '\n' + json + '\n' + b; });
+    download('VeGiPrice_Gantt_' + iso(new Date()) + '.html', html, 'text/html');
+    clearDraft();
+    embedded = clone(data);
+    setDraftState('已匯出 HTML；請將下載的新檔案提供給廠商');
+  });
+
+  $('btnChangePw').addEventListener('click', function () {
+    var a = $('newPw').value, b2 = $('newPw2').value;
+    if (a.length < 8) { $('pwMsg').textContent = '密碼至少 8 字元。'; return; }
+    if (a !== b2) { $('pwMsg').textContent = '兩次輸入不一致。'; return; }
+    newAuth(a).then(function (auth) {
+      data.auth = auth; $('newPw').value = ''; $('newPw2').value = '';
+      $('pwMsg').textContent = '密碼已變更；請匯出 HTML 讓新密碼生效於交付版。'; touched();
+    }).catch(function (e) { $('pwMsg').textContent = e.message; });
+  });
+
+  $('filterOwner').addEventListener('change', renderGantt);
+  $('filterStatus').addEventListener('change', renderGantt);
+  window.addEventListener('beforeunload', function (e) {
+    if (isAdmin && /未儲存/.test($('draftState').textContent)) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  renderAll();
+})();
+</script></body></html>
