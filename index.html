@@ -146,9 +146,81 @@
   .edit input[type=text], .edit textarea, .edit select, .edit input[type=date], .edit input[type=number] { width: 100%; padding: 3px 5px; }
   .edit textarea { min-height: 30px; resize: vertical; }
   .edit tr.invalid td { background: #fdeeec; }
+  /* ---------- 個人進度回報（A4 直式，一人一頁） ---------- */
+  .rp-wrap { overflow-x: auto; background: #e9ece6; padding: 16px; border: 1px solid var(--line); }
+  .rp-page { width: 794px; min-height: 1123px; margin: 0 auto 16px; background: #fff; padding: 36px 44px; box-shadow: 0 1px 4px rgba(0,0,0,.14); color: var(--ink); font-size: 12.5px; line-height: 1.5; }
+  .rp-page:last-child { margin-bottom: 0; }
+  .rp-hd { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 3px solid var(--brand); padding-bottom: 10px; margin-bottom: 12px; }
+  .rp-hd h3 { margin: 0; font-size: 21px; color: var(--brand-ink); letter-spacing: .02em; }
+  .rp-hd .sub { color: var(--muted); font-size: 12px; }
+  .rp-hd .date { text-align: right; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .rp-hd .date b { display: block; font-size: 16px; color: var(--ink); }
+  .rp-info { display: grid; grid-template-columns: 1.1fr 1.6fr 1.3fr; gap: 3px 16px; background: #f4f7f1; padding: 8px 12px; margin-bottom: 12px; font-size: 12px; }
+  .rp-info span { color: var(--muted); }
+  .rp-info b { color: var(--ink); font-weight: 600; }
+  .rp-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 4px; }
+  .rp-kpi { border: 1px solid var(--line); padding: 4px 10px; }
+  .rp-kpi .v { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .rp-kpi .l { font-size: 11px; color: var(--muted); }
+  .rp-page h4 { margin: 11px 0 4px; font-size: 13.5px; color: var(--brand-ink); border-left: 4px solid var(--brand); padding-left: 8px; }
+  .rp-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; table-layout: fixed; }
+  .rp-tbl th, .rp-tbl td { border-bottom: 1px solid var(--line-soft); padding: 4px 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  .rp-tbl th { background: #fafbfa; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); }
+  .rp-tbl .c { white-space: nowrap; }
+  .rp-tbl .badge { font-size: 11px; padding: 0 6px; }
+  .rp-tbl .who { color: var(--muted); font-size: 10.5px; }
+  .pbar { display: inline-block; position: relative; width: 46px; height: 6px; background: #e5e8eb; border-radius: 3px; vertical-align: middle; margin-right: 5px; }
+  .pbar i { position: absolute; left: 0; top: 0; height: 6px; background: #487d23; border-radius: 3px; }
+  .late { display: inline-block; color: var(--blocked); border: 1px solid var(--blocked); border-radius: 3px; font-size: 10px; padding: 0 4px; margin-left: 4px; white-space: nowrap; }
+  .rp-none { color: var(--muted); font-size: 12px; padding: 2px 0; }
+  .rp-list { margin: 0; padding-left: 18px; font-size: 12px; }
+  .rp-list li { margin-bottom: 3px; }
+  .rp-tl { border: 1px solid var(--line); font-size: 10.5px; }
+  .rp-tl .row { display: grid; grid-template-columns: 170px 1fr; border-bottom: 1px solid var(--line-soft); }
+  .rp-tl .row:last-child { border-bottom: none; }
+  .rp-tl .lab { padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-right: 1px solid var(--line); }
+  .rp-tl .trk { position: relative; height: 18px; }
+  .rp-tl .days { display: grid; position: absolute; inset: 0; }
+  .rp-tl .days i { border-left: 1px solid var(--line-soft); }
+  .rp-tl .days i.we { background: var(--weekend); }
+  .rp-tl .days i.wk { border-left: 1px solid #b9c2ca; }
+  .rp-tl .hdr .trk { height: 18px; }
+  .rp-tl .hdr .days i { font-style: normal; text-align: center; color: var(--muted); font-size: 9.5px; line-height: 18px; }
+  .rp-tl .now { position: absolute; top: 0; bottom: 0; border-left: 2px solid var(--today); z-index: 1; }
+  .rp-tl .b { position: absolute; top: 4px; height: 10px; border-radius: 2px; background: var(--c); }
+  .rp-tl .b.not_started, .rp-tl .b.in_progress { background: var(--tint, #e9edf0); box-shadow: inset 0 0 0 1px var(--c); }
+  .rp-tl .b.in_progress i { display: block; height: 100%; background: var(--c); }
+  .rp-tl .b.blocked { background: repeating-linear-gradient(135deg, #fbe9e7 0 4px, #f3c7c2 4px 8px); box-shadow: inset 0 0 0 1px var(--blocked); }
+  .rp-tl .m { position: absolute; top: 5px; width: 10px; height: 10px; margin-left: -5px; transform: rotate(45deg); background: var(--brand-ink); }
+  .rp-ft { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10.5px; display: flex; justify-content: space-between; gap: 12px; }
+  /* 只顯示回報（網址 ?report=…）或列印回報時 */
+  body.report-only { background: #fff; }
+  body.report-only .admin-bar, body.report-only .wrap > *:not(#reportSection) { display: none !important; }
+  body.report-only .wrap { max-width: none; padding: 0; }
+  body.report-only #reportSection { border: none; padding: 0; }
+  body.report-only #reportSection > :not(.rp-wrap) { display: none !important; }
+  body.report-only .rp-wrap { padding: 0; background: none; border: none; overflow: visible; }
+  body.report-only .rp-page { box-shadow: none; margin: 0; width: 186mm; min-height: 0; padding: 0; }
+  @media print {
+    body.print-report .wrap > *:not(#reportSection) { display: none !important; }
+    body.print-report #reportSection { display: block !important; border: none; padding: 0; }
+    body.print-report #reportSection > :not(.rp-wrap) { display: none !important; }
+    body.print-report .rp-wrap { padding: 0; background: none; border: none; overflow: visible; }
+    body.print-report .rp-page { box-shadow: none; margin: 0; width: auto; min-height: 0; padding: 0; break-after: page; page-break-after: always; }
+    body.print-report .rp-page:last-child { break-after: auto; page-break-after: auto; }
+  }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 16px; }
   .hint { color: var(--muted); font-size: 12px; }
 
+  /* 列印排版（列印前由程式加上 body.printing，並依頁面高度計算縮放） */
+  body.printing .no-print { display: none !important; }
+  body.printing .gantt-scroll { overflow: visible; }
+  body.printing table.gantt { --taskw: 210px; --ownerw: 56px; min-width: 0; }
+  body.printing .gantt col.col-day { width: auto; }
+  body.printing .gantt td.track { height: 24px; }
+  body.printing .gantt .c-task, body.printing .gantt tr.phase td { padding: 3px 8px; }
+  body.printing .bar { top: 5px; height: 14px; }
+  body.printing .ms { top: 6px; width: 12px; height: 12px; margin-left: -6px; }
   .localbar { background: #fff8e1; border: 1px solid #f0d58a; border-top: none; padding: 8px 24px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .localbar[hidden] { display: none; }
   @media (max-width: 640px) {
@@ -164,7 +236,10 @@
     section { break-inside: avoid-page; }
     .gantt-scroll, .list-scroll { overflow: visible; }
     .list-scroll table { min-width: 0; }
-    table.gantt { --taskw: 200px; --ownerw: 44px; width: 100% !important; min-width: 0; }
+    table.gantt { --taskw: 200px; --ownerw: 44px; width: 100%; min-width: 0; }
+    /* 甘特圖獨立一頁 A4 橫向，整張不跨頁 */
+    #ganttSection { break-before: page; break-after: page; break-inside: avoid; page-break-before: always; page-break-after: always; page-break-inside: avoid; border-top: 1px solid var(--line); }
+    #ganttSection .gantt-scroll { border: none; }
     .gantt col.col-day { width: auto; }
     .gantt .day .d { font-size: 9px; }
     .gantt .day .w { display: none; }
@@ -217,7 +292,7 @@
     <div class="members" id="members"></div>
   </section>
 
-  <section aria-labelledby="s3">
+  <section id="ganttSection" aria-labelledby="s3">
     <h2 id="s3"><span class="no">3.</span>甘特圖</h2>
     <div class="toolbar no-print">
       <label for="filterOwner">負責人</label>
@@ -245,6 +320,21 @@
   <section aria-labelledby="s6">
     <h2 id="s6"><span class="no">6.</span>風險與待決事項</h2>
     <ol class="risks" id="risks"></ol>
+  </section>
+
+  <!-- 個人進度回報（由甘特圖資料自動產生） -->
+  <section id="reportSection" class="no-print" aria-labelledby="s7r">
+    <h2 id="s7r"><span class="no">7.</span>個人進度回報</h2>
+    <p class="hint" style="margin-top:0">內容直接取自上方甘特圖的工作項目（負責人、排程、狀態、完成度、說明與風險），在後台修改任務後會即時更新。選擇成員與回報日後即可下載 PDF（一人一頁 A4）。</p>
+    <div class="toolbar no-print">
+      <label for="rpMember">成員</label><select id="rpMember"></select>
+      <label for="rpWeek">回報日（週一）</label><select id="rpWeek"></select>
+      <span style="flex:1"></span>
+      <button class="btn sm" id="rpPdf" type="button">下載 PDF</button>
+      <button class="btn sec sm" id="rpPrint" type="button">列印</button>
+      <span class="hint" id="rpMsg" role="status"></span>
+    </div>
+    <div class="rp-wrap" id="rpPages"></div>
   </section>
 
   <!-- 管理後台（登入後顯示） -->
@@ -970,9 +1060,285 @@
   function fmtTime(isoStr) { var d = new Date(isoStr); return isNaN(d) ? '時間不明' : iso(d) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 
   function renderAll() {
-    renderHeader(); renderKpis(); renderMembers(); renderFilters(); renderGantt(); renderList(); renderLocalBar();
+    renderHeader(); renderKpis(); renderMembers(); renderFilters(); renderGantt(); renderList(); renderLocalBar(); renderReport();
     if (isAdmin) validateTasks();
   }
+
+  // ---------- 個人進度回報（由甘特圖資料自動產生） ----------
+  function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function mondayOf(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return addDays(x, -((x.getDay() + 6) % 7)); }
+  function reportMembers() { return data.members.filter(function (m) { return m.id !== 'all'; }); }
+  function overlaps(t, from, to) { return validDate(t.start) && validDate(t.end) && parseDate(t.start) <= to && parseDate(t.end) >= from; }
+  function isLate(t, mon) { return t.status !== 'done' && validDate(t.end) && parseDate(t.end) < mon; }
+  function mentions(text, id) { var i = text.indexOf(id); while (i >= 0) { var n = text.charAt(i + id.length); if (!/[0-9A-Za-z]/.test(n)) return true; i = text.indexOf(id, i + 1); } return false; }
+  function pbar(p) { p = Math.max(0, Math.min(100, Number(p) || 0)); return el('span', { class: 'c' }, [el('span', { class: 'pbar' }, [el('i', { style: 'width:' + p + '%' })]), p + '%']); }
+  function badge(s) { return el('span', { class: 'badge ' + st(s).cls, text: st(s).label }); }
+  function rpFileName(m, date) { return 'VeGiPrice_個人進度回報_' + String(m.name).replace(/[^\wÀ-￿ .-]/g, '') + '_' + date + '.pdf'; }
+
+  function rpTable(rows, cols) {
+    if (!rows.length) return el('div', { class: 'rp-none', text: '（無）' });
+    var t = el('table', { class: 'rp-tbl' });
+    t.appendChild(el('colgroup', null, cols.map(function (c) { return el('col', { style: c[1] ? 'width:' + c[1] : '' }); })));
+    t.appendChild(el('thead', null, [el('tr', null, cols.map(function (c) { return el('th', { text: c[0] }); }))]));
+    var tb = el('tbody');
+    rows.forEach(function (r) { tb.appendChild(el('tr', null, r)); });
+    t.appendChild(tb);
+    return t;
+  }
+  function taskCell(t, mon) {
+    return el('td', null, [t.name, isLate(t, mon) ? el('span', { class: 'late', text: '逾期' }) : null, t.owner === 'all' ? el('div', { class: 'who', text: '全體共同' }) : null]);
+  }
+
+  function reportPage(m, mon) {
+    var lastFrom = addDays(mon, -7), lastTo = addDays(mon, -1), thisTo = addDays(mon, 6);
+    var mine = data.tasks.filter(function (t) { return !t.milestone && (t.owner === m.id || t.owner === 'all'); });
+    var lastWeek = mine.filter(function (t) { return overlaps(t, lastFrom, lastTo); });
+    var thisWeek = mine.filter(function (t) {
+      return overlaps(t, mon, thisTo) || isLate(t, mon) || ((t.status === 'in_progress' || t.status === 'blocked') && validDate(t.start) && parseDate(t.start) < mon);
+    }).filter(function (t) { return !(t.status === 'done' && validDate(t.end) && parseDate(t.end) < mon); });
+    var blocked = mine.filter(function (t) { return t.status === 'blocked'; });
+    var ids = mine.map(function (t) { return t.id; });
+    var risks = (data.risks || []).filter(function (r) { return ids.some(function (id) { return mentions(r, id); }); });
+    var ms = data.tasks.filter(function (t) { return t.milestone && overlaps(t, mon, addDays(mon, 13)); });
+    var cnt = function (s) { return mine.filter(function (t) { return t.status === s; }).length; };
+    var avg = mine.length ? Math.round(mine.reduce(function (a, t) { return a + (Number(t.progress) || 0); }, 0) / mine.length) : 0;
+    var p = data.project, rng = function (a, b) { return md(iso(a)) + '–' + md(iso(b)); };
+
+    var page = el('div', { class: 'rp-page', 'data-member': m.id });
+    page.appendChild(el('div', { class: 'rp-hd' }, [
+      el('div', null, [el('h3', { text: '個人進度回報｜' + m.name }), el('div', { class: 'sub', text: p.title || '' })]),
+      el('div', { class: 'date' }, ['回報日', el('b', { text: iso(mon) + '（一）' })])
+    ]));
+    page.appendChild(el('div', { class: 'rp-info' }, [
+      el('div', null, [el('span', { text: '姓名　' }), el('b', { text: m.name })]),
+      el('div', null, [el('span', { text: '角色　' }), el('b', { text: m.role || '—' })]),
+      el('div', null, [el('span', { text: '排程版本　' }), el('b', { text: p.version || '—' })]),
+      el('div', null, [el('span', { text: '上週　' }), el('b', { text: rng(lastFrom, lastTo) })]),
+      el('div', null, [el('span', { text: '本週　' }), el('b', { text: rng(mon, thisTo) })]),
+      el('div', null, [el('span', { text: '狀態基準日　' }), el('b', { text: p.statusDate || '—' })])
+    ]));
+    var k = el('div', { class: 'rp-kpis' });
+    [[mine.length, '負責項目（含全體）'], [cnt('done'), '已完成'], [cnt('in_progress'), '進行中'], [cnt('blocked'), '待決／阻擋'], [avg + '%', '平均完成度']]
+      .forEach(function (x) { k.appendChild(el('div', { class: 'rp-kpi' }, [el('div', { class: 'v', text: String(x[0]) }), el('div', { class: 'l', text: x[1] })])); });
+    page.appendChild(k);
+
+    page.appendChild(el('h4', { text: '一、上週工作進度（' + rng(lastFrom, lastTo) + '）' }));
+    page.appendChild(rpTable(lastWeek.map(function (t) {
+      return [el('td', { class: 'c', text: t.id }), taskCell(t, mon), el('td', { class: 'c', text: md(t.start) + '–' + md(t.end) }),
+        el('td', null, [badge(t.status)]), el('td', null, [pbar(t.progress)]), el('td', { text: t.note || t.deliverable || '' })];
+    }), [['編號', '38px'], ['工作項目', '30%'], ['排程', '76px'], ['狀態', '76px'], ['完成度', '92px'], ['說明', '']]));
+
+    page.appendChild(el('h4', { text: '二、本週預定工作（' + rng(mon, thisTo) + '）' }));
+    page.appendChild(rpTable(thisWeek.map(function (t) {
+      return [el('td', { class: 'c', text: t.id }), taskCell(t, mon), el('td', { class: 'c', text: md(t.start) + '–' + md(t.end) }),
+        el('td', null, [badge(t.status)]), el('td', null, [pbar(t.progress)]), el('td', { text: t.deliverable || '' })];
+    }), [['編號', '38px'], ['工作項目', '30%'], ['排程', '76px'], ['狀態', '76px'], ['完成度', '92px'], ['預計交付', '']]));
+
+    page.appendChild(el('h4', { text: '三、待決事項與風險' }));
+    var issues = blocked.map(function (t) { return t.id + ' ' + t.name + '：' + (t.note || '待決'); }).concat(risks);
+    page.appendChild(issues.length ? el('ul', { class: 'rp-list' }, issues.map(function (x) { return el('li', { text: x }); })) : el('div', { class: 'rp-none', text: '（無）' }));
+
+    page.appendChild(el('h4', { text: '四、近兩週里程碑' }));
+    page.appendChild(ms.length ? el('ul', { class: 'rp-list' }, ms.map(function (t) {
+      return el('li', null, [t.start + '（' + WEEK[parseDate(t.start).getDay()] + '）　' + t.id + ' ' + t.name + '　', badge(t.status)]);
+    })) : el('div', { class: 'rp-none', text: '（無）' }));
+
+    page.appendChild(el('h4', { text: '五、個人時程（上週～下週）' }));
+    page.appendChild(rpTimeline(m, mine, mon));
+
+    page.appendChild(el('div', { class: 'rp-ft' }, [
+      el('span', { text: (p.preparedBy || 'VeGiPrice 專案團隊') + '｜本回報由專案甘特圖自動產生' }),
+      el('span', { text: '產出時間 ' + fmtTime(new Date().toISOString()) })
+    ]));
+    return page;
+  }
+
+  function rpTimeline(m, mine, mon) {
+    var from = addDays(mon, -7), N = 21, t0 = from.getTime(), to = addDays(from, N - 1);
+    var cols = 'grid-template-columns:repeat(' + N + ',1fr)';
+    var mk = function (hdr) {
+      var d = el('div', { class: 'days', style: cols });
+      for (var i = 0; i < N; i++) {
+        var day = addDays(from, i), we = day.getDay() === 0 || day.getDay() === 6;
+        d.appendChild(el('i', { class: (we ? 'we' : '') + (day.getDay() === 1 ? ' wk' : ''), text: hdr ? String(day.getDate()) : '' }));
+      }
+      return d;
+    };
+    var box = el('div', { class: 'rp-tl' });
+    box.appendChild(el('div', { class: 'row hdr' }, [el('div', { class: 'lab', text: md(iso(from)) + ' – ' + md(iso(to)) }), el('div', { class: 'trk' }, [mk(true)])]));
+    var nowLeft = (7 / N * 100) + '%';
+    var rows = mine.filter(function (t) { return overlaps(t, from, to); });
+    if (!rows.length) box.appendChild(el('div', { class: 'row' }, [el('div', { class: 'lab', text: '（此期間無工作項目）' }), el('div', { class: 'trk' }, [mk(false)])]));
+    rows.forEach(function (t) {
+      var s = Math.max(0, Math.round((parseDate(t.start).getTime() - t0) / 86400000));
+      var e = Math.min(N - 1, Math.round((parseDate(t.end).getTime() - t0) / 86400000));
+      var trk = el('div', { class: 'trk' }, [mk(false), el('div', { class: 'now', style: 'left:' + nowLeft })]);
+      var color = safeColor(member(t.owner).color);
+      if (t.milestone) trk.appendChild(el('div', { class: 'm', style: 'left:' + ((s + 0.5) / N * 100) + '%' }));
+      else {
+        var b = el('div', { class: 'b ' + t.status, style: '--c:' + color + ';--tint:' + tint(color, 0.28) + ';left:calc(' + (s / N * 100) + '% + 1px);width:calc(' + ((e - s + 1) / N * 100) + '% - 2px)' });
+        if (t.status === 'in_progress') b.appendChild(el('i', { style: 'width:' + (Number(t.progress) || 0) + '%' }));
+        trk.appendChild(b);
+      }
+      box.appendChild(el('div', { class: 'row' }, [el('div', { class: 'lab', title: t.name, text: t.id + ' ' + t.name }), trk]));
+    });
+    return box;
+  }
+
+  function tint(hex, a) {   // 與白色混色（不用 color-mix，PDF 元件才能解析）
+    var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    var f = function (c) { return Math.round(c * a + 255 * (1 - a)); };
+    return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')';
+  }
+
+  function selectedMembers() {
+    var v = $('rpMember').value;
+    return v === '__all' ? reportMembers() : reportMembers().filter(function (m) { return m.id === v; });
+  }
+
+  function renderReport() {
+    var selM = $('rpMember'), selW = $('rpWeek');
+    var curM = selM.value, curW = selW.value;
+    if (!curM && reportMode) curM = reportMode.member === 'all' ? '__all' : reportMode.member;
+    if (!curW && reportMode && reportMode.date) curW = reportMode.date;
+    selM.textContent = '';
+    selM.appendChild(el('option', { value: '__all', text: '全部成員（一人一頁）' }));
+    reportMembers().forEach(function (m) { selM.appendChild(el('option', { value: m.id, text: m.name })); });
+    selM.value = curM && Array.prototype.some.call(selM.options, function (o) { return o.value === curM; }) ? curM : '__all';
+
+    selW.textContent = '';
+    var p = data.project, vals = [];
+    if (validDate(p.start) && validDate(p.end)) {
+      for (var d = mondayOf(parseDate(p.start)); d <= parseDate(p.end); d = addDays(d, 7)) vals.push(iso(d));
+    }
+    var thisMon = iso(mondayOf(new Date()));
+    if (vals.indexOf(thisMon) < 0) vals.push(thisMon);
+    if (curW && vals.indexOf(curW) < 0) vals.push(curW);
+    vals.sort().forEach(function (v) { selW.appendChild(el('option', { value: v, text: v + '（一）' })); });
+    selW.value = curW || thisMon;
+    buildReports();
+  }
+
+  function buildReports() {
+    var box = $('rpPages'); box.textContent = '';
+    var date = $('rpWeek').value;
+    if (!validDate(date)) return;
+    var mon = parseDate(date);
+    selectedMembers().forEach(function (m) { box.appendChild(reportPage(m, mon)); });
+  }
+
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { rej(new Error(src)); };
+      document.head.appendChild(s);
+    });
+  }
+  var pdfLibs = null;
+  function ensurePdfLibs() {
+    if (window.html2canvas && window.jspdf) return Promise.resolve();
+    if (!pdfLibs) pdfLibs = Promise.all([
+      loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+      loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+    ]).catch(function (e) { pdfLibs = null; throw e; });
+    return pdfLibs;
+  }
+  function pagesToPdf(pages) {
+    var pdf = new window.jspdf.jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+    var chain = Promise.resolve(), first = true;
+    pages.forEach(function (pg) {
+      chain = chain.then(function () { return window.html2canvas(pg, { scale: 2, backgroundColor: '#ffffff', useCORS: true }); })
+        .then(function (cv) {
+          var pageH = Math.round(cv.width * 297 / 210);
+          if (cv.height <= pageH * 1.5) {      // 稍微超過一頁：等比縮小放進一頁
+            var w = Math.min(210, 297 * cv.width / cv.height);
+            if (!first) pdf.addPage();
+            first = false;
+            pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, 0, w, w * cv.height / cv.width);
+            return;
+          }
+          for (var y = 0; y < cv.height - 4; y += pageH) {
+            var h = Math.min(pageH, cv.height - y);
+            var c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = pageH;
+            var ctx = c2.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c2.width, c2.height);
+            ctx.drawImage(cv, 0, y, cv.width, h, 0, 0, cv.width, h);
+            if (!first) pdf.addPage();
+            first = false;
+            pdf.addImage(c2.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+          }
+        });
+    });
+    return chain.then(function () { return pdf; });
+  }
+
+  // 列印／產生 PDF 時，內容超過一頁就等比縮小，確保一人一頁
+  var A4_CONTENT_H = 273 * 96 / 25.4 - 24;  // A4 297mm − 上下邊界 24mm，再留安全邊
+  function fitReportPages() {
+    Array.prototype.forEach.call(document.querySelectorAll('#rpPages .rp-page'), function (pg) {
+      pg.style.zoom = ''; pg.style.width = '';
+      var baseW = pg.getBoundingClientRect().width, z = 1;
+      for (var i = 0; i < 5; i++) {
+        pg.style.width = (baseW / z) + 'px';   // 以縮放後的寬度量測未縮放高度
+        var need = Math.min(1, A4_CONTENT_H / pg.scrollHeight);
+        if (Math.abs(need - z) < 0.005) { z = Math.min(z, need); break; }
+        z = need;
+      }
+      pg.style.width = (baseW / z) + 'px';
+      if (pg.scrollHeight * z > A4_CONTENT_H) z = A4_CONTENT_H / pg.scrollHeight;
+      if (z < 1) { pg.style.width = (baseW / z) + 'px'; pg.style.zoom = String(z); } else { pg.style.width = ''; }
+      for (var k = 0; k < 3 && pg.getBoundingClientRect().height > A4_CONTENT_H; k++) {   // 縮放後再確認
+        z = z * A4_CONTENT_H / pg.getBoundingClientRect().height * 0.99;
+        pg.style.width = (baseW / z) + 'px'; pg.style.zoom = String(z);
+      }
+    });
+  }
+  function unfitReportPages() {
+    Array.prototype.forEach.call(document.querySelectorAll('#rpPages .rp-page'), function (pg) { pg.style.zoom = ''; pg.style.width = ''; });
+  }
+
+  var portraitStyle = null;
+  function setPortrait(on) {
+    if (on && !portraitStyle) { portraitStyle = el('style', { text: '@page { size: A4 portrait; margin: 12mm; }' }); document.head.appendChild(portraitStyle); }
+    if (!on && portraitStyle) { portraitStyle.remove(); portraitStyle = null; }
+  }
+  function printReports() {
+    document.body.classList.add('print-report', 'report-only'); setPortrait(true);
+    fitReportPages();
+    window.print();
+  }
+  window.addEventListener('afterprint', function () {
+    if (!reportMode) { document.body.classList.remove('print-report', 'report-only'); setPortrait(false); unfitReportPages(); }
+  });
+
+  $('rpMember').addEventListener('change', buildReports);
+  $('rpWeek').addEventListener('change', buildReports);
+  $('rpPrint').addEventListener('click', printReports);
+  $('rpPdf').addEventListener('click', function () {
+    var btn = this, ms = selectedMembers(), date = $('rpWeek').value;
+    if (!ms.length) return;
+    btn.disabled = true; $('rpMsg').textContent = '正在產生 PDF…';
+    ensurePdfLibs().then(function () {
+      return pagesToPdf(Array.prototype.slice.call(document.querySelectorAll('#rpPages .rp-page'))).then(function (pdf) {
+        var name = ms.length === 1 ? rpFileName(ms[0], date) : 'VeGiPrice_個人進度回報_全體_' + date + '.pdf';
+        pdf.save(name);
+        $('rpMsg').textContent = '已下載 ' + name;
+      }, function (e) {
+        $('rpMsg').textContent = 'PDF 產生失敗（' + (e && e.message || e) + '），已改開列印視窗，請選「另存為 PDF」。';
+        printReports();
+      });
+    }, function () {
+      $('rpMsg').textContent = '無法載入 PDF 元件（可能未連網），已改開列印視窗，請選「另存為 PDF」。';
+      printReports();
+    }).then(function () { btn.disabled = false; });
+  });
+
+  // 網址模式：index.html?report=<成員代號|all>&date=YYYY-MM-DD → 只顯示回報頁（供自動產生 PDF）
+  var reportMode = (function () {
+    try {
+      var q = new URLSearchParams(location.search), r = q.get('report');
+      if (!r) return null;
+      return { member: r, date: validDate(q.get('date')) ? q.get('date') : null };
+    } catch (e) { return null; }
+  })();
 
   // ---------- 管理後台 ----------
   function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
@@ -1023,6 +1389,29 @@
   $('loginModal').addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLogin(); });
   $('btnAdmin').addEventListener('click', function () { if (isAdmin) { document.getElementById('admin').scrollIntoView(); } else openLogin(); });
   $('btnPrint').addEventListener('click', function () { window.print(); });
+
+  // ---------- 列印：甘特圖縮放成一頁 A4 橫向 ----------
+  // A4 橫向 297×210mm，邊界 10mm → 可印 277×190mm ≈ 1047×718px（96dpi），預留安全邊
+  var PRINT_W = 985, PRINT_H = 725;
+  function preparePrint() {
+    var sec = $('ganttSection'), tb = $('gantt');
+    document.body.classList.add('printing');
+    tb.style.zoom = ''; tb.style.width = PRINT_W + 'px';
+    var th = tb.offsetHeight, other = sec.offsetHeight - th;
+    var z = Math.max(0.3, Math.min(1, (PRINT_H - other) / th));
+    tb.style.zoom = String(z);
+    tb.style.width = (PRINT_W / z) + 'px';   // 縮放後寬度剛好等於頁寬
+  }
+  function endPrint() {
+    document.body.classList.remove('printing');
+    $('gantt').style.zoom = ''; $('gantt').style.width = '';
+  }
+  window.addEventListener('beforeprint', preparePrint);
+  window.addEventListener('afterprint', endPrint);
+  if (window.matchMedia) {   // Safari 等舊版瀏覽器
+    var mq = window.matchMedia('print'), onMq = function (e) { if (e.matches) preparePrint(); else endPrint(); };
+    if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
+  }
 
   function readDraft() { try { var s = localStorage.getItem(STORAGE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
   function writeDraft() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); return true; } catch (e) { return false; } }
@@ -1297,5 +1686,14 @@
   });
 
   renderAll();
+
+  if (reportMode) {
+    document.body.classList.add('report-only', 'print-report');
+    setPortrait(true);
+    fitReportPages();
+    var ms0 = selectedMembers();
+    document.title = 'VeGiPrice 個人進度回報 ' + (ms0.length === 1 ? ms0[0].name + ' ' : '') + $('rpWeek').value;
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { window.__reportReady = true; });
+  }
 })();
 </script></body></html>
