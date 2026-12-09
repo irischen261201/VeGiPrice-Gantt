@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
+<html lang="zh-Hant"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VeGiPrice 專案時程</title>
@@ -169,7 +168,7 @@
   <button class="btn sm" id="btnExportHtml" type="button" style="background:#fff;color:var(--brand-ink)">匯出 HTML（交付版）</button>
   <button class="btn sec sm" id="btnExportJson" type="button">匯出 JSON</button>
   <label class="btn sec sm" for="importJson">匯入 JSON</label>
-  <input id="importJson" type="file" accept="application/json" hidden>
+  <input id="importJson" type="file" accept="application/json" hidden="">
   <button class="btn sec sm" id="btnDiscard" type="button">放棄草稿</button>
   <button class="btn sec sm" id="btnLogout" type="button">登出</button>
 </div>
@@ -261,8 +260,8 @@
   <form class="dialog" id="loginForm">
     <h3 id="loginTitle">管理登入</h3>
     <p class="hint" id="loginHint"></p>
-    <label class="field"><span>密碼</span><input type="password" id="pw" autocomplete="current-password" required></label>
-    <label class="field" id="pw2Wrap" hidden><span>確認密碼</span><input type="password" id="pw2" autocomplete="new-password"></label>
+    <label class="field"><span>密碼</span><input type="password" id="pw" autocomplete="current-password" required=""></label>
+    <label class="field" id="pw2Wrap" hidden=""><span>確認密碼</span><input type="password" id="pw2" autocomplete="new-password"></label>
     <div class="err" id="loginErr" role="alert"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end">
       <button class="btn sec" type="button" id="btnCancelLogin">取消</button>
@@ -286,37 +285,324 @@
     "preparedBy": "VeGiPrice 專案團隊"
   },
   "members": [
-    { "id": "iris", "name": "Iris", "role": "專案管理／休市與採購（工作線 C）", "color": "#487d23",
-      "scope": ["專案管理、對外窗口與文件", "市場休市日曆 ETL 與 API", "API-03 智慧採購試算", "Google 登入、供應商報價、庫存與毛利"] },
-    { "id": "sam", "name": "Sam", "role": "市場行情（工作線 A）", "color": "#1f6fb2",
-      "scope": ["農業部行情 ETL（回填與增量）", "行情網頁對帳", "API-01 行情查詢與市場行情頁"] },
-    { "id": "peggy", "name": "Peggy", "role": "氣象與預警（工作線 B）", "color": "#2a8a7b",
-      "scope": ["氣象、產區與產季 ETL", "API-02 氣象關聯分析與氣象頁", "三大供應風險預警與歷史回測"] },
-    { "id": "all", "name": "全體", "role": "共同工作", "color": "#6b7280",
-      "scope": ["共同契約、整合測試、品質保證與驗收準備"] }
+    {
+      "id": "iris",
+      "name": "Iris",
+      "role": "專案管理／休市與採購（工作線 C）",
+      "color": "#487d23",
+      "scope": [
+        "專案管理、對外窗口與文件",
+        "市場休市日曆 ETL 與 API",
+        "API-03 智慧採購試算",
+        "Google 登入、供應商報價、庫存與毛利"
+      ]
+    },
+    {
+      "id": "sam",
+      "name": "Sam",
+      "role": "市場行情（工作線 A）",
+      "color": "#1f6fb2",
+      "scope": [
+        "農業部行情 ETL（回填與增量）",
+        "行情網頁對帳",
+        "API-01 行情查詢與市場行情頁"
+      ]
+    },
+    {
+      "id": "peggy",
+      "name": "Peggy",
+      "role": "氣象與預警（工作線 B）",
+      "color": "#2a8a7b",
+      "scope": [
+        "氣象、產區與產季 ETL",
+        "API-02 氣象關聯分析與氣象頁",
+        "三大供應風險預警與歷史回測"
+      ]
+    },
+    {
+      "id": "all",
+      "name": "全體",
+      "role": "共同工作",
+      "color": "#6b7280",
+      "scope": [
+        "共同契約、整合測試、品質保證與驗收準備"
+      ]
+    }
   ],
   "tasks": [
-    { "id": "P0", "phase": "第 0 階段｜需求確認與共同契約", "name": "資料來源實測與可行性評估", "owner": "all", "start": "2026-12-08", "end": "2026-12-09", "status": "done", "progress": 100, "milestone": false, "deliverable": "來源驗證報告", "note": "行情、休市、氣象、產區來源已實測；歷史雨量與行情網頁另列待決。" },
-    { "id": "P1", "phase": "第 0 階段｜需求確認與共同契約", "name": "共同資料契約與本地開發環境", "owner": "iris", "start": "2026-12-08", "end": "2026-12-09", "status": "done", "progress": 100, "milestone": false, "deliverable": "資料庫結構、API 共同格式、本地環境", "note": "契約為候選版，待團隊審查後凍結。" },
-    { "id": "A1", "phase": "第 1 階段｜資料整合與核心 API", "name": "農業部行情 ETL（回填與每日增量）", "owner": "sam", "start": "2026-12-10", "end": "2026-12-11", "status": "done", "progress": 100, "milestone": false, "deliverable": "2024-01-01 起 10 項 × 2 市場行情資料", "note": "" },
-    { "id": "A2", "phase": "第 1 階段｜資料整合與核心 API", "name": "行情網頁補充對帳", "owner": "sam", "start": "2026-12-11", "end": "2026-12-12", "status": "blocked", "progress": 0, "milestone": false, "deliverable": "對帳報告", "note": "待確認網站使用條款後進行。" },
-    { "id": "A3", "phase": "第 1 階段｜資料整合與核心 API", "name": "API-01 行情查詢與市場行情頁", "owner": "sam", "start": "2026-12-11", "end": "2026-12-12", "status": "done", "progress": 100, "milestone": false, "deliverable": "行情、趨勢 API 與行情頁", "note": "" },
-    { "id": "B1", "phase": "第 1 階段｜資料整合與核心 API", "name": "氣象、產區與產季 ETL", "owner": "peggy", "start": "2026-12-10", "end": "2026-12-12", "status": "in_progress", "progress": 70, "milestone": false, "deliverable": "每日雨量、產區與測站對應", "note": "當年度雨量已完成；2024–2025 歷史雨量待取得方式確認。" },
-    { "id": "B2", "phase": "第 1 階段｜資料整合與核心 API", "name": "API-02 氣象關聯分析與氣象頁", "owner": "peggy", "start": "2026-12-11", "end": "2026-12-12", "status": "done", "progress": 100, "milestone": false, "deliverable": "氣象關聯 API 與氣象頁", "note": "" },
-    { "id": "C1", "phase": "第 1 階段｜資料整合與核心 API", "name": "市場休市日曆 ETL", "owner": "iris", "start": "2026-12-10", "end": "2026-12-11", "status": "done", "progress": 100, "milestone": false, "deliverable": "2024–2027 休市日曆", "note": "" },
-    { "id": "C2", "phase": "第 1 階段｜資料整合與核心 API", "name": "休市日曆 API 與日曆頁", "owner": "iris", "start": "2026-12-11", "end": "2026-12-12", "status": "done", "progress": 100, "milestone": false, "deliverable": "營業狀態 API 與日曆頁", "note": "" },
-    { "id": "B3", "phase": "第 2 階段｜預警、採購與介面整合", "name": "三大供應風險預警", "owner": "peggy", "start": "2026-12-13", "end": "2026-12-15", "status": "done", "progress": 100, "milestone": false, "deliverable": "預警評估引擎、預警 API 與頁面", "note": "門檻為示範值，經核准前標示為實驗性。" },
-    { "id": "B4", "phase": "第 2 階段｜預警、採購與介面整合", "name": "預警歷史回測與報告", "owner": "peggy", "start": "2026-12-15", "end": "2026-12-16", "status": "in_progress", "progress": 80, "milestone": false, "deliverable": "回測報告", "note": "已依候選設定完成首版報告，切分與代理事件待團隊核准。" },
-    { "id": "C3", "phase": "第 2 階段｜預警、採購與介面整合", "name": "API-03 智慧採購試算", "owner": "iris", "start": "2026-12-13", "end": "2026-12-14", "status": "done", "progress": 100, "milestone": false, "deliverable": "採購試算 API 與採購頁", "note": "" },
-    { "id": "C4", "phase": "第 2 階段｜預警、採購與介面整合", "name": "Google 登入（OAuth）", "owner": "iris", "start": "2026-12-14", "end": "2026-12-16", "status": "blocked", "progress": 0, "milestone": false, "deliverable": "登入、登出與權限控管", "note": "待取得 Google OAuth 用戶端設定。" },
-    { "id": "C5", "phase": "第 2 階段｜預警、採購與介面整合", "name": "供應商報價、庫存備貨與毛利試算", "owner": "iris", "start": "2026-12-15", "end": "2026-12-16", "status": "not_started", "progress": 0, "milestone": false, "deliverable": "報價管理與成本毛利試算", "note": "依賴 Google 登入完成。" },
-    { "id": "U1", "phase": "第 2 階段｜預警、採購與介面整合", "name": "總覽儀表板與介面整合", "owner": "all", "start": "2026-12-14", "end": "2026-12-16", "status": "done", "progress": 100, "milestone": false, "deliverable": "儀表板與各頁面整合", "note": "" },
-    { "id": "M1", "phase": "第 2 階段｜預警、採購與介面整合", "name": "功能凍結", "owner": "all", "start": "2026-12-16", "end": "2026-12-16", "status": "not_started", "progress": 0, "milestone": true, "deliverable": "功能範圍確認", "note": "" },
-    { "id": "I1", "phase": "第 3 階段｜整合測試與驗收", "name": "本地整合測試", "owner": "all", "start": "2026-12-17", "end": "2026-12-18", "status": "in_progress", "progress": 40, "milestone": false, "deliverable": "測試紀錄", "note": "自動化測試已建立，持續擴充驗收案例。" },
-    { "id": "I2", "phase": "第 3 階段｜整合測試與驗收", "name": "雲端短期部署與高可用驗證", "owner": "iris", "start": "2026-12-17", "end": "2026-12-19", "status": "not_started", "progress": 0, "milestone": false, "deliverable": "部署、備份還原與切換驗證紀錄", "note": "須先取得預算與期限核准。" },
-    { "id": "I3", "phase": "第 3 階段｜整合測試與驗收", "name": "品質檢核、文件與展示準備", "owner": "all", "start": "2026-12-18", "end": "2026-12-20", "status": "not_started", "progress": 0, "milestone": false, "deliverable": "QA 報告、操作文件、展示腳本", "note": "" },
-    { "id": "M2", "phase": "第 3 階段｜整合測試與驗收", "name": "驗收彩排", "owner": "all", "start": "2026-12-20", "end": "2026-12-20", "status": "not_started", "progress": 0, "milestone": true, "deliverable": "", "note": "" },
-    { "id": "M3", "phase": "第 3 階段｜整合測試與驗收", "name": "正式驗收", "owner": "all", "start": "2026-12-21", "end": "2026-12-21", "status": "not_started", "progress": 0, "milestone": true, "deliverable": "", "note": "" }
+    {
+      "id": "P0",
+      "phase": "第 0 階段｜需求確認與共同契約",
+      "name": "資料來源實測與可行性評估",
+      "owner": "all",
+      "start": "2026-12-08",
+      "end": "2026-12-09",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "來源驗證報告",
+      "note": "行情、休市、氣象、產區來源已實測；歷史雨量與行情網頁另列待決。"
+    },
+    {
+      "id": "P1",
+      "phase": "第 0 階段｜需求確認與共同契約",
+      "name": "共同資料契約與本地開發環境",
+      "owner": "iris",
+      "start": "2026-12-08",
+      "end": "2026-12-09",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "資料庫結構、API 共同格式、本地環境",
+      "note": "契約為候選版，待團隊審查後凍結。"
+    },
+    {
+      "id": "A1",
+      "phase": "第 1 階段｜資料整合與核心 API",
+      "name": "農業部行情 ETL（回填與每日增量）",
+      "owner": "sam",
+      "start": "2026-12-10",
+      "end": "2026-12-11",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "2024-01-01 起 10 項 × 2 市場行情資料",
+      "note": ""
+    },
+    {
+      "id": "A2",
+      "phase": "第 1 階段｜資料整合與核心 API",
+      "name": "行情網頁補充對帳",
+      "owner": "sam",
+      "start": "2026-12-11",
+      "end": "2026-12-12",
+      "status": "blocked",
+      "progress": 0,
+      "milestone": false,
+      "deliverable": "對帳報告",
+      "note": "待確認網站使用條款後進行。"
+    },
+    {
+      "id": "A3",
+      "phase": "第 1 階段｜資料整合與核心 API",
+      "name": "API-01 行情查詢與市場行情頁",
+      "owner": "sam",
+      "start": "2026-12-11",
+      "end": "2026-12-12",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "行情、趨勢 API 與行情頁",
+      "note": ""
+    },
+    {
+      "id": "B1",
+      "phase": "第 1 階段｜資料整合與核心 API",
+      "name": "氣象、產區與產季 ETL",
+      "owner": "peggy",
+      "start": "2026-12-10",
+      "end": "2026-12-12",
+      "status": "in_progress",
+      "progress": 70,
+      "milestone": false,
+      "deliverable": "每日雨量、產區與測站對應",
+      "note": "當年度雨量已完成；2024–2025 歷史雨量待取得方式確認。"
+    },
+    {
+      "id": "B2",
+      "phase": "第 1 階段｜資料整合與核心 API",
+      "name": "API-02 氣象關聯分析與氣象頁",
+      "owner": "peggy",
+      "start": "2026-12-11",
+      "end": "2026-12-12",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "氣象關聯 API 與氣象頁",
+      "note": ""
+    },
+    {
+      "id": "C1",
+      "phase": "第 1 階段｜資料整合與核心 API",
+      "name": "市場休市日曆 ETL",
+      "owner": "iris",
+      "start": "2026-12-10",
+      "end": "2026-12-11",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "2024–2027 休市日曆",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "phase": "第 1 階段｜資料整合與核心 API",
+      "name": "休市日曆 API 與日曆頁",
+      "owner": "iris",
+      "start": "2026-12-11",
+      "end": "2026-12-12",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "營業狀態 API 與日曆頁",
+      "note": ""
+    },
+    {
+      "id": "B3",
+      "phase": "第 2 階段｜預警、採購與介面整合",
+      "name": "三大供應風險預警",
+      "owner": "peggy",
+      "start": "2026-12-13",
+      "end": "2026-12-15",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "預警評估引擎、預警 API 與頁面",
+      "note": "門檻為示範值，經核准前標示為實驗性。"
+    },
+    {
+      "id": "B4",
+      "phase": "第 2 階段｜預警、採購與介面整合",
+      "name": "預警歷史回測與報告",
+      "owner": "peggy",
+      "start": "2026-12-15",
+      "end": "2026-12-16",
+      "status": "in_progress",
+      "progress": 80,
+      "milestone": false,
+      "deliverable": "回測報告",
+      "note": "已依候選設定完成首版報告，切分與代理事件待團隊核准。"
+    },
+    {
+      "id": "C3",
+      "phase": "第 2 階段｜預警、採購與介面整合",
+      "name": "API-03 智慧採購試算",
+      "owner": "iris",
+      "start": "2026-12-13",
+      "end": "2026-12-14",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "採購試算 API 與採購頁",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "phase": "第 2 階段｜預警、採購與介面整合",
+      "name": "Google 登入（OAuth）",
+      "owner": "iris",
+      "start": "2026-12-14",
+      "end": "2026-12-16",
+      "status": "blocked",
+      "progress": 0,
+      "milestone": false,
+      "deliverable": "登入、登出與權限控管",
+      "note": "待取得 Google OAuth 用戶端設定。"
+    },
+    {
+      "id": "C5",
+      "phase": "第 2 階段｜預警、採購與介面整合",
+      "name": "供應商報價、庫存備貨與毛利試算",
+      "owner": "iris",
+      "start": "2026-12-15",
+      "end": "2026-12-16",
+      "status": "not_started",
+      "progress": 0,
+      "milestone": false,
+      "deliverable": "報價管理與成本毛利試算",
+      "note": "依賴 Google 登入完成。"
+    },
+    {
+      "id": "U1",
+      "phase": "第 2 階段｜預警、採購與介面整合",
+      "name": "總覽儀表板與介面整合",
+      "owner": "all",
+      "start": "2026-12-14",
+      "end": "2026-12-16",
+      "status": "done",
+      "progress": 100,
+      "milestone": false,
+      "deliverable": "儀表板與各頁面整合",
+      "note": ""
+    },
+    {
+      "id": "M1",
+      "phase": "第 2 階段｜預警、採購與介面整合",
+      "name": "功能凍結",
+      "owner": "all",
+      "start": "2026-12-16",
+      "end": "2026-12-16",
+      "status": "not_started",
+      "progress": 0,
+      "milestone": true,
+      "deliverable": "功能範圍確認",
+      "note": ""
+    },
+    {
+      "id": "I1",
+      "phase": "第 3 階段｜整合測試與驗收",
+      "name": "本地整合測試",
+      "owner": "all",
+      "start": "2026-12-17",
+      "end": "2026-12-18",
+      "status": "in_progress",
+      "progress": 40,
+      "milestone": false,
+      "deliverable": "測試紀錄",
+      "note": "自動化測試已建立，持續擴充驗收案例。"
+    },
+    {
+      "id": "I2",
+      "phase": "第 3 階段｜整合測試與驗收",
+      "name": "雲端短期部署與高可用驗證",
+      "owner": "iris",
+      "start": "2026-12-17",
+      "end": "2026-12-19",
+      "status": "not_started",
+      "progress": 0,
+      "milestone": false,
+      "deliverable": "部署、備份還原與切換驗證紀錄",
+      "note": "須先取得預算與期限核准。"
+    },
+    {
+      "id": "I3",
+      "phase": "第 3 階段｜整合測試與驗收",
+      "name": "品質檢核、文件與展示準備",
+      "owner": "all",
+      "start": "2026-12-18",
+      "end": "2026-12-20",
+      "status": "not_started",
+      "progress": 0,
+      "milestone": false,
+      "deliverable": "QA 報告、操作文件、展示腳本",
+      "note": ""
+    },
+    {
+      "id": "M2",
+      "phase": "第 3 階段｜整合測試與驗收",
+      "name": "驗收彩排",
+      "owner": "all",
+      "start": "2026-12-20",
+      "end": "2026-12-20",
+      "status": "not_started",
+      "progress": 0,
+      "milestone": true,
+      "deliverable": "",
+      "note": ""
+    },
+    {
+      "id": "M3",
+      "phase": "第 3 階段｜整合測試與驗收",
+      "name": "正式驗收",
+      "owner": "all",
+      "start": "2026-12-21",
+      "end": "2026-12-21",
+      "status": "not_started",
+      "progress": 0,
+      "milestone": true,
+      "deliverable": "",
+      "note": ""
+    }
   ],
   "risks": [
     "Google OAuth 用戶端尚未設定：影響登入與供應商報價（C4、C5），取得設定後約需 2 個工作天。",
@@ -325,8 +611,13 @@
     "雲端短期部署須先完成預算與期限核准（I2）；未核准前以本地環境完成驗收準備。",
     "預警門檻、回測切分與代理事件為候選設定，經團隊核准前預警均標示為實驗性訊號。"
   ],
-  "auth": null,
-  "updatedAt": "2026-12-09T09:00:00+08:00"
+  "auth": {
+    "algo": "PBKDF2-SHA256",
+    "iterations": 210000,
+    "salt": "fMLmnLYrfslQrOKw6OgjNw==",
+    "hash": "5SV/RULg8S96l5JTT4VpFqWssAKRNi4fn43GTi55eJg="
+  },
+  "updatedAt": "2026-12-09T09:33:51.268Z"
 }
 </script>
 
@@ -823,6 +1114,4 @@
 
   renderAll();
 })();
-</script>
-</body>
-</html>
+</script></body></html>
