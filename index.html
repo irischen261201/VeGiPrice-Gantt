@@ -60,15 +60,27 @@
   .sw { width: 22px; height: 10px; display: inline-block; border-radius: 2px; }
 
   .gantt-scroll { overflow-x: auto; border: 1px solid var(--line); }
-  table.gantt { border-collapse: collapse; width: 100%; min-width: 980px; table-layout: fixed; }
+  /* 每日欄寬固定（--dayw），表格總寬 = 工作欄 + 負責欄 + 天數 × 日寬，超出時橫向捲動 */
+  table.gantt {
+    --taskw: 300px; --ownerw: 70px; --dayw: 40px; --n: 30;
+    border-collapse: collapse; table-layout: fixed;
+    width: calc(var(--taskw) + var(--ownerw) + var(--n) * var(--dayw)); min-width: 100%;
+  }
+  .gantt col.col-task { width: var(--taskw); }
+  .gantt col.col-owner { width: var(--ownerw); }
+  .gantt col.col-day { width: var(--dayw); }
   .gantt th, .gantt td { border-bottom: 1px solid var(--line-soft); padding: 0; font-size: 12px; }
   .gantt thead th { background: #fafbfa; border-bottom: 1px solid var(--line); font-weight: 600; color: var(--muted); }
-  .gantt .c-task { width: 300px; text-align: left; padding: 6px 10px; position: sticky; left: 0; background: var(--surface); z-index: 2; border-right: 1px solid var(--line); }
+  .gantt .c-task { text-align: left; padding: 6px 10px; position: sticky; left: 0; background: var(--surface); z-index: 2; border-right: 1px solid var(--line); overflow: hidden; }
   .gantt thead .c-task { background: #fafbfa; z-index: 3; }
-  .gantt .c-owner { width: 70px; text-align: center; border-right: 1px solid var(--line); }
-  .gantt .day { text-align: center; padding: 4px 0; line-height: 1.25; }
+  .gantt .c-owner { text-align: center; border-right: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+  .gantt thead tr.months th { color: var(--brand-ink); font-size: 12px; padding: 4px 6px; text-align: left; border-left: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+  .gantt .day { text-align: center; padding: 3px 0; line-height: 1.2; border-left: 1px solid var(--line-soft); white-space: nowrap; overflow: hidden; }
   .gantt .day.we { background: var(--weekend); }
-  .gantt .day .d { display: block; font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .gantt .day.today { background: #fdecea; }
+  .gantt .day .d { display: block; font-size: 12px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .gantt .day .w { display: block; font-size: 10.5px; }
+  .gantt.compact .day .w { display: none; }
   .gantt tr.phase td { background: #f3f6f0; font-weight: 700; color: var(--brand-ink); padding: 6px 10px; font-size: 12.5px; }
   .gantt tr.phase td.c-task { background: #f3f6f0; }
   .gantt td.track { position: relative; height: 36px; }
@@ -79,8 +91,8 @@
   .grid-bg i.we { background: var(--weekend); }
   .bar { position: absolute; top: 9px; height: 18px; border-radius: 3px; background: var(--c); overflow: hidden; display: flex; align-items: center; }
   .bar .fill { position: absolute; inset: 0 auto 0 0; background: rgba(255,255,255,.0); }
-  .bar.not_started { background: color-mix(in srgb, var(--c) 28%, white); outline: 1px solid var(--c); }
-  .bar.in_progress { background: color-mix(in srgb, var(--c) 30%, white); outline: 1px solid var(--c); }
+  .bar.not_started { background: #e9edf0; background: color-mix(in srgb, var(--c) 28%, white); outline: 1px solid var(--c); }
+  .bar.in_progress { background: #e9edf0; background: color-mix(in srgb, var(--c) 30%, white); outline: 1px solid var(--c); }
   .bar.in_progress .fill { background: var(--c); }
   .bar.blocked { background: repeating-linear-gradient(135deg, #fbe9e7 0 6px, #f3c7c2 6px 12px); outline: 1.5px solid var(--blocked); }
   .bar .txt { position: relative; padding: 0 6px; font-size: 11px; color: #fff; white-space: nowrap; font-weight: 600; text-shadow: 0 0 2px rgba(0,0,0,.35); }
@@ -137,14 +149,12 @@
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 16px; }
   .hint { color: var(--muted); font-size: 12px; }
 
-  .gantt col.col-task { width: 300px; }
-  .gantt col.col-owner { width: 70px; }
+  .localbar { background: #fff8e1; border: 1px solid #f0d58a; border-top: none; padding: 8px 24px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .localbar[hidden] { display: none; }
   @media (max-width: 640px) {
     header.doc, section, footer.doc { padding-left: 14px; padding-right: 14px; }
     .doc h1 { font-size: 19px; }
-    .gantt col.col-task, .gantt .c-task { width: 150px; }
-    .gantt col.col-owner, .gantt .c-owner { width: 52px; }
-    table.gantt { min-width: 760px; }
+    table.gantt { --taskw: 150px; --ownerw: 52px; }
   }
   @media print {
     @page { size: A4 landscape; margin: 10mm; }
@@ -153,8 +163,13 @@
     .no-print, .admin-bar, #admin, .modal { display: none !important; }
     section { break-inside: avoid-page; }
     .gantt-scroll, .list-scroll { overflow: visible; }
-    table.gantt, .list-scroll table { min-width: 0; }
-    .gantt .c-task { width: 230px; }
+    .list-scroll table { min-width: 0; }
+    table.gantt { --taskw: 200px; --ownerw: 44px; width: 100% !important; min-width: 0; }
+    .gantt col.col-day { width: auto; }
+    .gantt .day .d { font-size: 9px; }
+    .gantt .day .w { display: none; }
+    .gantt thead tr.months th { font-size: 10px; }
+    .localbar { display: none !important; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
@@ -164,8 +179,8 @@
   <strong>管理模式</strong>
   <span id="draftState" class="hint" style="color:#cfe3c2"></span>
   <span class="grow"></span>
-  <button class="btn sec sm" id="btnSaveDraft" type="button">儲存草稿</button>
-  <button class="btn sm" id="btnExportHtml" type="button" style="background:#fff;color:var(--brand-ink)">匯出 HTML（交付版）</button>
+  <button class="btn sm" id="btnSaveDraft" type="button" style="background:#fff;color:var(--brand-ink)" title="Ctrl+S">儲存</button>
+  <button class="btn sec sm" id="btnExportHtml" type="button">儲存至 HTML 檔（交付版）</button>
   <button class="btn sec sm" id="btnExportJson" type="button">匯出 JSON</button>
   <label class="btn sec sm" for="importJson">匯入 JSON</label>
   <input id="importJson" type="file" accept="application/json" hidden="">
@@ -186,6 +201,10 @@
       <span>驗收日</span><b id="docAcceptance"></b>
     </div>
   </header>
+  <div class="localbar no-print" id="localBar" hidden>
+    <span id="localBarText"></span>
+    <button class="linkbtn" id="btnShowFile" type="button">改看檔案內版本</button>
+  </div>
 
   <section aria-labelledby="s1">
     <h2 id="s1"><span class="no">1.</span>專案摘要</h2>
@@ -205,6 +224,8 @@
       <select id="filterOwner"><option value="">全部</option></select>
       <label for="filterStatus">狀態</label>
       <select id="filterStatus"><option value="">全部</option></select>
+      <label for="dayWidth">日寬</label>
+      <select id="dayWidth"><option value="28">緊湊</option><option value="40" selected>標準</option><option value="56">寬鬆</option></select>
       <span class="legend" id="legend"></span>
     </div>
     <div class="gantt-scroll"><table class="gantt" id="gantt"></table></div>
@@ -229,7 +250,7 @@
   <!-- 管理後台（登入後顯示） -->
   <section id="admin" class="no-print" aria-labelledby="s7">
     <h2 id="s7"><span class="no">⚙</span>管理後台：排程維護</h2>
-    <p class="hint">修改會即時反映在上方預覽。「儲存草稿」只存在此瀏覽器；要交付廠商，請按「匯出 HTML（交付版）」下載新檔案再寄出。</p>
+    <p class="hint">修改會即時反映在上方預覽。按「儲存」（或 Ctrl+S）會保存在此瀏覽器，重新開啟此檔案或登出後前台都會顯示已儲存的設定。要交付廠商，請按「儲存至 HTML 檔」：Chrome／Edge 可直接覆寫選定的檔案，其他瀏覽器會下載新檔案。</p>
     <h3 style="font-size:14px">專案資訊</h3>
     <div class="grid2" id="projectForm"></div>
     <h3 style="font-size:14px;margin-top:18px">成員</h3>
@@ -716,8 +737,23 @@
   var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 
   var embedded = JSON.parse(document.getElementById('gantt-data').textContent);
-  var data = clone(embedded);
   var isAdmin = false;
+  var dirty = false;          // 有尚未儲存的變更
+  var fileHandle = null;      // File System Access：儲存過的 HTML 檔
+  var forceFile = false;      // 使用者選擇「改看檔案內版本」
+  var data = baseline();
+
+  function st(s) { return STATUS[s] || STATUS.not_started; }
+  function isNewer(a, b) { return !!a && String(a.updatedAt || '') > String((b && b.updatedAt) || ''); }
+  // 前台基準資料：此瀏覽器已儲存且比檔案新的版本優先，否則用檔案內嵌版本
+  function localNewer() { var s = readDraft(); return (s && s.project && Array.isArray(s.tasks) && Array.isArray(s.members) && isNewer(s, embedded)) ? s : null; }
+  function baseline() {
+    var s = forceFile ? null : localNewer();
+    var d = s ? s : clone(embedded);
+    if (!d.auth && embedded.auth) d.auth = clone(embedded.auth);
+    (d.tasks || []).forEach(function (t) { if (!STATUS[t.status]) t.status = 'not_started'; });
+    return d;
+  }
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function $(id) { return document.getElementById(id); }
@@ -813,23 +849,39 @@
       return;
     }
     var ds = days(p.start, p.end), n = ds.length, t0 = parseDate(p.start).getTime();
+    var dayW = Number($('dayWidth').value) || 40;
+    table.style.setProperty('--n', String(n));
+    table.style.setProperty('--dayw', dayW + 'px');
+    table.classList.toggle('compact', dayW < 34);
     var colgroup = el('colgroup', null, [el('col', { class: 'col-task' }), el('col', { class: 'col-owner' })]);
-    ds.forEach(function () { colgroup.appendChild(el('col')); });
+    ds.forEach(function () { colgroup.appendChild(el('col', { class: 'col-day' })); });
     table.appendChild(colgroup);
 
-    var head = el('tr', null, [el('th', { class: 'c-task', text: '工作項目' }), el('th', { class: 'c-owner', text: '負責' })]);
-    ds.forEach(function (d) {
-      var we = d.getDay() === 0 || d.getDay() === 6;
-      head.appendChild(el('th', { class: 'day' + (we ? ' we' : ''), title: iso(d) }, [
-        el('span', { class: 'd', text: (d.getMonth() + 1) + '/' + d.getDate() }), WEEK[d.getDay()]
-      ]));
-    });
-    table.appendChild(el('thead', null, [head]));
-
-    var body = el('tbody');
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var todayIdx = Math.round((today.getTime() - t0) / 86400000);
     var showToday = todayIdx >= 0 && todayIdx < n;
+
+    // 第一列：月份；第二列：日期＋星期
+    var monthRow = el('tr', { class: 'months' }, [
+      el('th', { class: 'c-task', rowspan: '2', text: '工作項目' }), el('th', { class: 'c-owner', rowspan: '2', text: '負責' })
+    ]);
+    var i = 0;
+    while (i < n) {
+      var y = ds[i].getFullYear(), mo = ds[i].getMonth(), span = 0;
+      while (i + span < n && ds[i + span].getMonth() === mo && ds[i + span].getFullYear() === y) span++;
+      monthRow.appendChild(el('th', { colspan: String(span), text: y + ' 年 ' + (mo + 1) + ' 月' }));
+      i += span;
+    }
+    var head = el('tr');
+    ds.forEach(function (d, idx) {
+      var we = d.getDay() === 0 || d.getDay() === 6;
+      head.appendChild(el('th', { class: 'day' + (we ? ' we' : '') + (showToday && idx === todayIdx ? ' today' : ''), title: iso(d) + '（' + WEEK[d.getDay()] + '）' }, [
+        el('span', { class: 'd', text: String(d.getDate()) }), el('span', { class: 'w', text: WEEK[d.getDay()] })
+      ]));
+    });
+    table.appendChild(el('thead', null, [monthRow, head]));
+
+    var body = el('tbody');
     var lastPhase = null, first = true;
     var gridCols = 'repeat(' + n + ', 1fr)';
 
@@ -850,7 +902,7 @@
           if (t.milestone) {
             track.appendChild(el('div', { class: 'ms' + (t.status === 'done' ? ' done' : ''), style: 'left:' + ((s + 0.5) / n * 100) + '%', title: t.name + '｜' + t.start }));
           } else {
-            var bar = el('div', { class: 'bar ' + t.status, style: '--c:' + color + ';left:calc(' + (s / n * 100) + '% + 2px);width:calc(' + ((e - s + 1) / n * 100) + '% - 4px)', title: t.name + '｜' + t.start + ' ～ ' + t.end + '｜' + STATUS[t.status].label + ' ' + (t.progress || 0) + '%' });
+            var bar = el('div', { class: 'bar ' + t.status, style: '--c:' + color + ';left:calc(' + (s / n * 100) + '% + 2px);width:calc(' + ((e - s + 1) / n * 100) + '% - 4px)', title: t.name + '｜' + t.start + ' ～ ' + t.end + '｜' + st(t.status).label + ' ' + (t.progress || 0) + '%' });
             bar.appendChild(el('div', { class: 'fill', style: 'width:' + (t.status === 'in_progress' ? Math.max(0, Math.min(100, Number(t.progress) || 0)) : 0) + '%' }));
             bar.appendChild(el('span', { class: 'txt', text: t.status === 'done' ? '完成' : t.status === 'blocked' ? '待決' : (t.progress || 0) + '%' }));
             track.appendChild(bar);
@@ -885,7 +937,7 @@
         el('td', { class: 'num', text: t.id }), el('td', { text: t.name }),
         el('td', null, [el('span', { class: 'owner-dot', style: '--c:' + safeColor(m.color) }), m.name]),
         el('td', { class: 'num', text: t.start }), el('td', { class: 'num', text: t.end }), el('td', { class: 'num', text: dur }),
-        el('td', null, [el('span', { class: 'badge ' + STATUS[t.status].cls, text: STATUS[t.status].label })]),
+        el('td', null, [el('span', { class: 'badge ' + st(t.status).cls, text: st(t.status).label })]),
         el('td', { class: 'num', text: (Number(t.progress) || 0) + '%' }),
         el('td', { text: t.deliverable || '—' }), el('td', { class: 'note', text: t.note || '' })
       ]));
@@ -900,7 +952,7 @@
       mb.appendChild(el('tr', null, [
         el('td', { class: 'num', text: t.id }), el('td', { text: t.name }), el('td', { class: 'num', text: d }),
         el('td', { text: member(t.owner).name }),
-        el('td', null, [el('span', { class: 'badge ' + STATUS[t.status].cls, text: STATUS[t.status].label })]),
+        el('td', null, [el('span', { class: 'badge ' + st(t.status).cls, text: st(t.status).label })]),
         el('td', { class: 'note', text: t.note || t.deliverable || '' })
       ]));
     });
@@ -910,8 +962,15 @@
     (data.risks || []).forEach(function (r) { rk.appendChild(el('li', { text: r })); });
   }
 
+  function renderLocalBar() {
+    var s = !isAdmin && !forceFile ? localNewer() : null;
+    $('localBar').hidden = !s;
+    if (s) $('localBarText').textContent = '目前顯示的是此瀏覽器已儲存的設定（' + fmtTime(s.updatedAt) + '），尚未寫入 HTML 檔；交付廠商前請登入後按「儲存至 HTML 檔」。';
+  }
+  function fmtTime(isoStr) { var d = new Date(isoStr); return isNaN(d) ? '時間不明' : iso(d) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
   function renderAll() {
-    renderHeader(); renderKpis(); renderMembers(); renderFilters(); renderGantt(); renderList();
+    renderHeader(); renderKpis(); renderMembers(); renderFilters(); renderGantt(); renderList(); renderLocalBar();
     if (isAdmin) validateTasks();
   }
 
@@ -970,29 +1029,43 @@
   function clearDraft() { try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* 忽略 */ } }
 
   function enterAdmin(justSetPassword) {
-    var draft = readDraft();
-    if (draft && draft.tasks && confirm('此瀏覽器有尚未匯出的草稿（' + (draft.updatedAt || '時間不明') + '）。要載入草稿嗎？\n按「取消」則使用檔案內的版本。')) {
-      var auth = data.auth; data = draft; if (!data.auth) data.auth = auth;
-    }
+    // data 已是前台目前顯示的版本（含此瀏覽器已儲存的設定），直接編輯
     isAdmin = true;
     document.body.classList.add('is-admin');
     closeLogin();
     buildAdmin();
+    if (justSetPassword) { dirty = true; saveLocal('已設定密碼並儲存；交付前請「儲存至 HTML 檔」'); }
+    else setDraftState(localNewer() ? '已載入此瀏覽器儲存的設定（' + fmtTime(data.updatedAt) + '）' : '');
     renderAll();
-    setDraftState(justSetPassword ? '已設定密碼，尚未匯出' : '');
     $('admin').scrollIntoView();
   }
 
   $('btnLogout').addEventListener('click', function () {
+    if (dirty) {
+      if (confirm('有尚未儲存的變更。要先儲存再登出嗎？\n按「取消」則放棄這些變更。')) saveLocal();
+      dirty = false;
+    }
     isAdmin = false;
     document.body.classList.remove('is-admin');
-    data = clone(embedded);
+    data = baseline();
     renderAll();
     window.scrollTo(0, 0);
   });
 
   function setDraftState(msg) { $('draftState').textContent = msg; }
-  function touched() { data.updatedAt = new Date().toISOString(); setDraftState('有未儲存的變更'); renderAll(); }
+  function touched() { data.updatedAt = new Date().toISOString(); dirty = true; setDraftState('有未儲存的變更'); renderAll(); }
+
+  // 儲存到此瀏覽器：前台重新整理／登出後都會顯示這份設定
+  function saveLocal(okMsg) {
+    if (!data.updatedAt || !isNewer(data, embedded)) data.updatedAt = new Date().toISOString();
+    if (writeDraft()) {
+      dirty = false; forceFile = false;
+      setDraftState(okMsg || '已儲存（' + fmtTime(data.updatedAt) + '）；交付前請「儲存至 HTML 檔」');
+      return true;
+    }
+    setDraftState('此瀏覽器無法儲存（可能為無痕模式或預覽環境），請改用「儲存至 HTML 檔」或匯出 JSON');
+    return false;
+  }
 
   function input(type, value, onChange, attrs) {
     var i = el(type === 'textarea' ? 'textarea' : 'input', attrs || {});
@@ -1133,17 +1206,21 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
   }
 
-  $('btnSaveDraft').addEventListener('click', function () {
-    setDraftState(writeDraft() ? '草稿已儲存於此瀏覽器（尚未匯出）' : '無法儲存草稿（瀏覽器限制），請改用匯出 JSON');
+  $('btnSaveDraft').addEventListener('click', function () { saveLocal(); });
+  document.addEventListener('keydown', function (e) {
+    if (isAdmin && (e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) { e.preventDefault(); saveLocal(); }
   });
   $('btnDiscard').addEventListener('click', function () {
-    if (!confirm('放棄草稿並還原為檔案內的版本？')) return;
+    if (!confirm('放棄此瀏覽器儲存的設定與未儲存變更，還原為檔案內的版本？')) return;
     clearDraft();
     var auth = data.auth;
     data = clone(embedded);
     if (!embedded.auth) data.auth = auth;
+    dirty = false;
     buildAdmin(); renderAll(); setDraftState('已還原為檔案版本');
   });
+  $('btnShowFile').addEventListener('click', function () { forceFile = true; data = baseline(); renderAll(); });
+  $('dayWidth').addEventListener('change', renderGantt);
   $('btnExportJson').addEventListener('click', function () {
     var out = clone(data); out.auth = null;  // JSON 備份不含密碼雜湊
     download('VeGiPrice_Gantt_' + iso(new Date()) + '.json', JSON.stringify(out, null, 2), 'application/json');
@@ -1169,11 +1246,38 @@
     data.updatedAt = new Date().toISOString();
     var json = JSON.stringify(data, null, 2).replace(/<\//g, '<\\/');
     var html = TEMPLATE.replace(/(<script id="gantt-data" type="application\/json">)[\s\S]*?(<\/script>)/, function (_, a, b) { return a + '\n' + json + '\n' + b; });
-    download('VeGiPrice_Gantt_' + iso(new Date()) + '.html', html, 'text/html');
-    clearDraft();
-    embedded = clone(data);
-    setDraftState('已匯出 HTML；請將下載的新檔案提供給廠商');
+    var name = 'VeGiPrice_Gantt_' + iso(new Date()) + '.html';
+    writeHtmlFile(name, html).then(function (how) {
+      if (!how) { setDraftState('已取消儲存檔案'); return; }
+      embedded = clone(data);
+      writeDraft();             // 同步瀏覽器內的版本，避免舊檔再開時顯示過期資料
+      dirty = false;
+      setDraftState(how === 'file' ? '已寫入 HTML 檔（' + fmtTime(data.updatedAt) + '）；可直接將該檔案提供給廠商' : '已下載新的 HTML 檔；請將下載的檔案提供給廠商');
+      renderAll();
+    });
   });
+
+  // Chrome／Edge：選定一次檔案後，之後每次直接覆寫；不支援時改為下載
+  function writeHtmlFile(name, html) {
+    if (window.showSaveFilePicker) {
+      var pick = fileHandle ? Promise.resolve(fileHandle) : window.showSaveFilePicker({
+        suggestedName: name, types: [{ description: 'HTML 檔案', accept: { 'text/html': ['.html', '.htm'] } }]
+      });
+      return pick.then(function (h) {
+        fileHandle = h;
+        return h.createWritable();
+      }).then(function (w) {
+        return w.write(html).then(function () { return w.close(); });
+      }).then(function () { return 'file'; }).catch(function (e) {
+        if (e && e.name === 'AbortError') return null;
+        fileHandle = null;
+        download(name, html, 'text/html');
+        return 'download';
+      });
+    }
+    download(name, html, 'text/html');
+    return Promise.resolve('download');
+  }
 
   $('btnChangePw').addEventListener('click', function () {
     var a = $('newPw').value, b2 = $('newPw2').value;
@@ -1181,14 +1285,15 @@
     if (a !== b2) { $('pwMsg').textContent = '兩次輸入不一致。'; return; }
     newAuth(a).then(function (auth) {
       data.auth = auth; $('newPw').value = ''; $('newPw2').value = '';
-      $('pwMsg').textContent = '密碼已變更；請匯出 HTML 讓新密碼生效於交付版。'; touched();
+      touched(); saveLocal();
+      $('pwMsg').textContent = '密碼已變更並儲存；請「儲存至 HTML 檔」讓新密碼生效於交付版。';
     }).catch(function (e) { $('pwMsg').textContent = e.message; });
   });
 
   $('filterOwner').addEventListener('change', renderGantt);
   $('filterStatus').addEventListener('change', renderGantt);
   window.addEventListener('beforeunload', function (e) {
-    if (isAdmin && /未儲存/.test($('draftState').textContent)) { e.preventDefault(); e.returnValue = ''; }
+    if (isAdmin && dirty) { e.preventDefault(); e.returnValue = ''; }
   });
 
   renderAll();
